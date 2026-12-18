@@ -2,404 +2,598 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#060A11">
-  <title>MORSE TRADE — Private Beta</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#060A11">
+<title>MORSE TRADE — Account Manager</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-  <style>
-    :root {
-      --bg: #060A11;
-      --gold: #C8AA70;
-      --text: #F3F5F8;
-      --muted: #8B9AAF;
-      --glass: rgba(255,255,255,.055);
-      --glass-border: rgba(255,255,255,.12);
-      --gold-border: rgba(200,170,112,.35);
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 24px;
-      overflow-x: hidden;
-      color: var(--text);
-      font-family: Inter, Arial, sans-serif;
-      background:
-        radial-gradient(ellipse at 15% 15%, rgba(39,68,103,.30), transparent 45%),
-        radial-gradient(ellipse at 85% 85%, rgba(200,170,112,.10), transparent 40%),
-        linear-gradient(135deg, #060A11, #0B1422 55%, #060A11);
-    }
-
-    body::before,
-    body::after {
-      content: "";
-      position: fixed;
-      width: 320px;
-      height: 320px;
-      border-radius: 50%;
-      filter: blur(100px);
-      pointer-events: none;
-      opacity: .18;
-      z-index: 0;
-    }
-
-    body::before {
-      background: #34577F;
-      top: -150px;
-      left: -120px;
-    }
-
-    body::after {
-      background: #B38C4C;
-      right: -150px;
-      bottom: -170px;
-    }
-
-    .app-shell {
-      position: relative;
-      z-index: 1;
-      width: min(100%, 470px);
-    }
-
-    .card {
-      position: relative;
-      padding: 46px 38px 34px;
-      overflow: hidden;
-      text-align: center;
-      border: 1px solid var(--glass-border);
-      border-top-color: rgba(200,170,112,.38);
-      border-radius: 24px;
-      background: linear-gradient(
-        145deg,
-        rgba(255,255,255,.09),
-        rgba(255,255,255,.025)
-      );
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      box-shadow:
-        0 24px 80px rgba(0,0,0,.45),
-        inset 0 1px 0 rgba(255,255,255,.08);
-    }
-
-    .brand-mark {
-      width: 58px;
-      height: 58px;
-      display: grid;
-      place-items: center;
-      margin: 0 auto 22px;
-      border: 1px solid var(--gold-border);
-      border-radius: 17px;
-      color: var(--gold);
-      background: rgba(200,170,112,.08);
-      font-size: 25px;
-      font-weight: 800;
-      letter-spacing: -3px;
-      box-shadow: 0 0 35px rgba(200,170,112,.08);
-    }
-
-    .eyebrow {
-      margin: 0 0 12px;
-      color: var(--gold);
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 3px;
-      text-transform: uppercase;
-    }
-
-    h1 {
-      margin: 0;
-      color: var(--text);
-      font-size: clamp(25px, 6vw, 31px);
-      font-weight: 750;
-      letter-spacing: 5px;
-    }
-
-    .subtitle {
-      margin: 13px 0 30px;
-      color: var(--muted);
-      font-size: 13px;
-      letter-spacing: .5px;
-    }
-
-    .divider {
-      height: 1px;
-      margin: 0 0 25px;
-      background: linear-gradient(
-        90deg,
-        transparent,
-        rgba(200,170,112,.35),
-        transparent
-      );
-    }
-
-    .status-panel {
-      min-height: 66px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 11px;
-      padding: 15px;
-      border: 1px solid rgba(255,255,255,.08);
-      border-radius: 13px;
-      background: rgba(0,0,0,.18);
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.6;
-      overflow-wrap: anywhere;
-    }
-
-    .status-dot {
-      flex: 0 0 auto;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--gold);
-      box-shadow: 0 0 12px rgba(200,170,112,.65);
-    }
-
-    .status-dot.error {
-      background: #E27676;
-      box-shadow: 0 0 12px rgba(226,118,118,.5);
-    }
-
-    button {
-      width: 100%;
-      min-height: 49px;
-      margin-top: 19px;
-      padding: 14px 18px;
-      border: 1px solid rgba(255,255,255,.12);
-      border-radius: 12px;
-      background: linear-gradient(135deg, #D7BB85, #B89456);
-      color: #111821;
-      font-size: 13px;
-      font-weight: 750;
-      letter-spacing: .4px;
-      cursor: pointer;
-      transition: transform .2s ease, box-shadow .2s ease, opacity .2s ease;
-    }
-
-    button:hover:not(:disabled) {
-      transform: translateY(-2px);
-      box-shadow: 0 9px 28px rgba(200,170,112,.20);
-    }
-
-    button:disabled {
-      opacity: .55;
-      cursor: wait;
-    }
-
-    #logout {
-      color: var(--text);
-      background: rgba(255,255,255,.07);
-      border-color: var(--glass-border);
-    }
-
-    .security-note {
-      margin: 23px 0 0;
-      color: #69788D;
-      font-size: 10px;
-      line-height: 1.7;
-    }
-
-    .footer {
-      margin-top: 22px;
-      text-align: center;
-      color: #637187;
-      font-size: 10px;
-      letter-spacing: 1.5px;
-    }
-
-    [hidden] {
-      display: none !important;
-    }
-
-    @media (max-width: 480px) {
-      body {
-        padding: 16px;
-      }
-
-      .card {
-        padding: 38px 23px 28px;
-        border-radius: 20px;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *,
-      *::before,
-      *::after {
-        transition: none !important;
-      }
-    }
-  </style>
+<style>
+:root {
+  --bg:#060A11;
+  --gold:#C8AA70;
+  --text:#F3F5F8;
+  --muted:#8B9AAF;
+  --glass:rgba(255,255,255,.055);
+  --border:rgba(255,255,255,.12);
+  --green:#65C99A;
+  --red:#E27676;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;color:var(--text);
+  font-family:Inter,Arial,sans-serif;
+  background:
+    radial-gradient(ellipse at 10% 10%,rgba(39,68,103,.3),transparent 40%),
+    radial-gradient(ellipse at 90% 90%,rgba(200,170,112,.09),transparent 40%),
+    var(--bg);
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.app{max-width:1250px;margin:auto;padding:24px}
+.glass{
+  background:linear-gradient(145deg,rgba(255,255,255,.085),rgba(255,255,255,.025));
+  border:1px solid var(--border);
+  border-top-color:rgba(200,170,112,.3);
+  border-radius:18px;
+  backdrop-filter:blur(22px);
+  -webkit-backdrop-filter:blur(22px);
+  box-shadow:0 18px 55px rgba(0,0,0,.23),inset 0 1px rgba(255,255,255,.05);
+}
+header{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:16px;padding:18px 22px;margin-bottom:25px;
+}
+.brand{display:flex;align-items:center;gap:13px}
+.logo{
+  width:43px;height:43px;display:grid;place-items:center;
+  border:1px solid rgba(200,170,112,.4);
+  border-radius:13px;color:var(--gold);
+  background:rgba(200,170,112,.08);
+  font-size:21px;font-weight:800;
+}
+.brand h1{font-size:17px;letter-spacing:3px;margin:0}
+.brand small{display:block;color:var(--muted);font-size:10px;margin-top:5px;letter-spacing:1px}
+.header-actions{display:flex;align-items:center;gap:12px}
+.user-email{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+button{
+  border:1px solid var(--border);border-radius:10px;
+  padding:11px 16px;color:var(--text);
+  background:rgba(255,255,255,.07);
+  transition:.2s;
+}
+button:hover:not(:disabled){transform:translateY(-2px);border-color:var(--gold)}
+button:disabled{opacity:.5;cursor:wait}
+.primary{
+  background:linear-gradient(135deg,#D7BB85,#B89456);
+  color:#101820;border:0;font-weight:750;
+}
+.danger{color:#F19B9B;border-color:rgba(226,118,118,.25)}
+.page-title{margin:28px 0 20px}
+.eyebrow{color:var(--gold);font-size:10px;letter-spacing:2.5px;font-weight:700}
+h2{font-size:25px;margin:9px 0}
+.subtitle{color:var(--muted);font-size:13px;line-height:1.6}
+.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(290px,1fr);gap:20px}
+.panel{padding:23px;min-width:0}
+.panel h3{font-size:15px;margin:0 0 18px}
+.account-list{display:grid;gap:12px}
+.account{
+  padding:17px;border:1px solid var(--border);
+  border-radius:13px;background:rgba(0,0,0,.17);
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+}
+.account.selected{border-color:rgba(200,170,112,.65);background:rgba(200,170,112,.07)}
+.account-name{font-weight:700;font-size:14px}
+.account-meta{color:var(--muted);font-size:11px;margin-top:7px}
+.balance{font-size:17px;font-weight:700;margin-top:10px}
+.status{font-size:10px;color:var(--green);margin-top:7px}
+.status.inactive{color:var(--red)}
+.account-actions{display:flex;flex-direction:column;gap:7px}
+.small-btn{font-size:11px;padding:8px 10px}
+form{display:grid;gap:14px}
+label{display:block;color:var(--muted);font-size:11px;margin-bottom:7px}
+input,select{
+  width:100%;padding:12px 13px;border-radius:10px;
+  color:var(--text);background:rgba(0,0,0,.25);
+  border:1px solid var(--border);outline:none;
+}
+input:focus,select:focus{border-color:var(--gold)}
+select option{background:#101E33;color:white}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-actions{display:flex;gap:9px}
+.form-actions button{flex:1}
+.notice{
+  padding:13px;border-radius:10px;
+  background:rgba(200,170,112,.07);
+  border:1px solid rgba(200,170,112,.18);
+  color:var(--muted);font-size:11px;line-height:1.6;
+}
+#message{margin:16px 0;color:var(--muted);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+#message.error{color:#F19B9B}
+#message.success{color:var(--green)}
+.empty{padding:28px;text-align:center;color:var(--muted);font-size:13px;line-height:1.7}
+.selected-card{padding:22px;margin-bottom:20px}
+.selected-card .balance{font-size:28px;color:var(--gold)}
+.selected-card .account-meta{font-size:12px}
+footer{text-align:center;color:#637187;font-size:10px;letter-spacing:1.5px;padding:30px}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login-card{width:min(430px,100%);padding:40px;text-align:center}
+.login-card h1{letter-spacing:5px;font-size:28px}
+#login{width:100%;margin-top:22px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}}
+@media(max-width:540px){
+  .app{padding:13px}
+  header{padding:14px;align-items:flex-start}
+  .user-email{display:none}
+  .brand h1{font-size:14px}
+  .panel{padding:17px}
+  .form-row{grid-template-columns:1fr}
+  .account{align-items:flex-start}
+  .account-actions{flex-shrink:0}
+  .login-card{padding:28px 20px}
+}
+</style>
 </head>
 
 <body>
-  <main class="app-shell">
-    <section class="card">
-      <div class="brand-mark">M</div>
 
-      <p class="eyebrow">Precision · Discipline · Consistency</p>
+<div id="loginScreen" class="login-wrap">
+  <section class="glass login-card">
+    <div class="logo" style="margin:0 auto 22px">M</div>
+    <p class="eyebrow">PRECISION · DISCIPLINE · CONSISTENCY</p>
+    <h1>MORSE TRADE</h1>
+    <p class="subtitle">Private Beta Trading Journal</p>
+    <p id="loginStatus" class="subtitle">Checking secure connection...</p>
+    <button id="login" class="primary" hidden>Continue with Google</button>
+  </section>
+</div>
 
-      <h1>MORSE TRADE</h1>
-
-      <p class="subtitle">Private Beta Trading Journal</p>
-
-      <div class="divider"></div>
-
-      <div class="status-panel" aria-live="polite">
-        <span id="status-dot" class="status-dot"></span>
-        <span id="status">Initializing secure connection...</span>
+<div id="appScreen" hidden>
+  <div class="app">
+    <header class="glass">
+      <div class="brand">
+        <div class="logo">M</div>
+        <div>
+          <h1>MORSE TRADE</h1>
+          <small>PRIVATE BETA</small>
+        </div>
       </div>
+      <div class="header-actions">
+        <span id="userEmail" class="user-email"></span>
+        <button id="logout">Sign out</button>
+      </div>
+    </header>
 
-      <button id="login" hidden>
-        Continue with Google
-      </button>
+    <div class="page-title">
+      <p class="eyebrow">TRADING WORKSPACE</p>
+      <h2>Account Manager</h2>
+      <p class="subtitle">Manage your trading accounts and select the account you want to work with.</p>
+    </div>
 
-      <button id="logout" hidden>
-        Sign out
-      </button>
-
-      <p class="security-note">
-        PRIVATE BETA ACCESS<br>
-        Authorized accounts only. Your trading data is protected
-        by account-level database permissions.
-      </p>
+    <section class="glass selected-card">
+      <p class="eyebrow">CURRENTLY SELECTED ACCOUNT</p>
+      <div id="selectedName" class="account-name">No account selected</div>
+      <div id="selectedBalance" class="balance">$0.00</div>
+      <div id="selectedMeta" class="account-meta">Create your first trading account to get started.</div>
     </section>
 
-    <div class="footer">
-      MORSE TRADE · PRIVATE BETA
+    <div class="layout">
+      <section class="glass panel">
+        <h3>Your Trading Accounts</h3>
+        <div id="accountList" class="account-list">
+          <div class="empty">Loading accounts...</div>
+        </div>
+      </section>
+
+      <section class="glass panel">
+        <h3 id="formTitle">Create Trading Account</h3>
+
+        <form id="accountForm">
+          <div>
+            <label for="accountName">Account name</label>
+            <input id="accountName" maxlength="80" placeholder="Example: The5ers 5K" required>
+          </div>
+
+          <div>
+            <label for="accountType">Account type</label>
+            <select id="accountType" required>
+              <option value="personal">Personal</option>
+              <option value="demo">Demo</option>
+              <option value="evaluation">Evaluation</option>
+              <option value="funded">Funded</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="startingBalance">Starting balance (USD)</label>
+            <input id="startingBalance" type="number" min="0.01" step="0.01" placeholder="Enter your account balance" required>
+          </div>
+
+          <div>
+            <label for="contractSize">XAUUSD contract size</label>
+            <input id="contractSize" type="number" min="0.0001" step="0.0001" value="100" required>
+          </div>
+
+          <div class="notice">
+            Currency is fixed to USD for this beta. Your starting balance is entered manually and will not be automatically assigned.
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="saveAccount" class="primary">Create Account</button>
+            <button type="button" id="cancelEdit" hidden>Cancel</button>
+          </div>
+        </form>
+
+        <div id="message" aria-live="polite"></div>
+      </section>
     </div>
-  </main>
 
-  <script>
-    const SUPABASE_URL =
-      'https://szkkzjmjvdcqltiuumsx.supabase.co';
+    <footer>MORSE TRADE · PRIVATE BETA · USD ACCOUNTING</footer>
+  </div>
+</div>
 
-    const SUPABASE_KEY =
-      'sb_publishable_KvYT4T_oPF1RE7uEgkYwYQ_Ks_b7zi3';
+<script>
+const SUPABASE_URL = 'https://szkkzjmjvdcqltiuumsx.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_KvYT4T_oPF1RE7uEgkYwYQ_Ks_b7zi3';
 
-    const status = document.getElementById('status');
-    const statusDot = document.getElementById('status-dot');
-    const login = document.getElementById('login');
-    const logout = document.getElementById('logout');
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    const client = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+let isAdmin = false;
+let accounts = [];
+let selectedAccountId = null;
+let editingAccountId = null;
+
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;',
+    '"':'&quot;', "'":'&#39;'
+  })[char]);
+}
+
+function money(value) {
+  return new Intl.NumberFormat('en-US', {
+    style:'currency', currency:'USD',
+    minimumFractionDigits:2
+  }).format(Number(value || 0));
+}
+
+function message(text, type='') {
+  $('message').textContent = text;
+  $('message').className = type;
+}
+
+function showLogin(text) {
+  $('loginScreen').hidden = false;
+  $('appScreen').hidden = true;
+  $('loginStatus').textContent = text;
+  $('login').hidden = false;
+}
+
+function showApp() {
+  $('loginScreen').hidden = true;
+  $('appScreen').hidden = false;
+  $('userEmail').textContent =
+    currentUser.email + (isAdmin ? ' · ADMIN' : '');
+}
+
+async function loadAccounts() {
+  const { data, error } = await client
+    .from('trading_accounts')
+    .select('*')
+    .order('created_at', {ascending:false});
+
+  if (error) throw error;
+
+  accounts = data || [];
+
+  if (!accounts.some(a => a.id === selectedAccountId)) {
+    const firstActive = accounts.find(a => a.is_active);
+    selectedAccountId = firstActive ? firstActive.id : null;
+  }
+
+  renderAccounts();
+}
+
+function renderAccounts() {
+  const list = $('accountList');
+
+  if (!accounts.length) {
+    list.innerHTML = '<div class="empty">No trading accounts found.<br>Create your first account to begin.</div>';
+  } else {
+    list.innerHTML = accounts.map(a => {
+      const isOwner = a.user_id === currentUser.id;
+      const selected = a.id === selectedAccountId;
+      const type = a.account_type.charAt(0).toUpperCase() + a.account_type.slice(1);
+
+      return `
+        <article class="account ${selected ? 'selected' : ''}">
+          <div style="min-width:0">
+            <div class="account-name">${escapeHTML(a.account_name)}</div>
+            <div class="account-meta">${escapeHTML(type)} · USD</div>
+            <div class="balance">${money(a.starting_balance)}</div>
+            <div class="status ${a.is_active ? '' : 'inactive'}">
+              ${a.is_active ? '● Active' : '● Inactive'}
+            </div>
+            ${isAdmin ? `<div class="account-meta">Owner: ${escapeHTML(a.user_id)}</div>` : ''}
+          </div>
+          <div class="account-actions">
+            <button class="small-btn" data-action="select" data-id="${a.id}">
+              ${selected ? 'Selected' : 'Switch'}
+            </button>
+            ${isOwner ? `
+              <button class="small-btn" data-action="edit" data-id="${a.id}">Edit</button>
+              <button class="small-btn danger" data-action="delete" data-id="${a.id}">Delete</button>
+            ` : ''}
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  renderSelected();
+}
+
+function renderSelected() {
+  const account = accounts.find(a => a.id === selectedAccountId);
+
+  if (!account) {
+    $('selectedName').textContent = 'No account selected';
+    $('selectedBalance').textContent = '$0.00';
+    $('selectedMeta').textContent = 'Create your first trading account to get started.';
+    return;
+  }
+
+  $('selectedName').textContent = account.account_name;
+  $('selectedBalance').textContent = money(account.starting_balance);
+
+  const type = account.account_type.charAt(0).toUpperCase() +
+    account.account_type.slice(1);
+
+  $('selectedMeta').textContent =
+    type + ' account · USD · Contract size: ' +
+    Number(account.contract_size) +
+    ' · ' + (account.is_active ? 'Active' : 'Inactive');
+}
+
+function resetForm() {
+  editingAccountId = null;
+  $('accountForm').reset();
+  $('contractSize').value = '100';
+  $('formTitle').textContent = 'Create Trading Account';
+  $('saveAccount').textContent = 'Create Account';
+  $('cancelEdit').hidden = true;
+}
+
+function editAccount(id) {
+  const account = accounts.find(a => a.id === id);
+
+  if (!account || account.user_id !== currentUser.id) {
+    message('You can only edit your own accounts.', 'error');
+    return;
+  }
+
+  editingAccountId = id;
+  $('accountName').value = account.account_name;
+  $('accountType').value = account.account_type;
+  $('startingBalance').value = account.starting_balance;
+  $('contractSize').value = account.contract_size;
+  $('formTitle').textContent = 'Edit Trading Account';
+  $('saveAccount').textContent = 'Save Changes';
+  $('cancelEdit').hidden = false;
+  message('Editing ' + account.account_name);
+  $('accountName').focus();
+}
+
+$('accountList').addEventListener('click', async event => {
+  const button = event.target.closest('button[data-action]');
+  if (!button) return;
+
+  const id = button.dataset.id;
+  const action = button.dataset.action;
+  const account = accounts.find(a => a.id === id);
+
+  if (!account) return;
+
+  if (action === 'select') {
+    if (!account.is_active) {
+      message('This account is inactive and cannot be selected.', 'error');
+      return;
+    }
+
+    selectedAccountId = id;
+    renderAccounts();
+    message('Selected account: ' + account.account_name, 'success');
+  }
+
+  if (action === 'edit') {
+    editAccount(id);
+  }
+
+  if (action === 'delete') {
+    if (account.user_id !== currentUser.id) {
+      message('You cannot delete another trader’s account.', 'error');
+      return;
+    }
+
+    if (!confirm('Delete "' + account.account_name + '"? Accounts linked to existing trades cannot be deleted.')) {
+      return;
+    }
+
+    button.disabled = true;
+
+    try {
+      const { error } = await client
+        .from('trading_accounts')
+        .delete()
+        .eq('id', id)
+        .eq('user_id', currentUser.id);
+
+      if (error) throw error;
+
+      if (selectedAccountId === id) selectedAccountId = null;
+
+      resetForm();
+      await loadAccounts();
+      message('Account deleted successfully.', 'success');
+
+    } catch (error) {
+      message('Could not delete account: ' + error.message, 'error');
+      button.disabled = false;
+    }
+  }
+});
+
+$('accountForm').addEventListener('submit', async event => {
+  event.preventDefault();
+
+  const name = $('accountName').value.trim();
+  const type = $('accountType').value;
+  const balance = Number($('startingBalance').value);
+  const contractSize = Number($('contractSize').value);
+
+  if (!name || !Number.isFinite(balance) || balance <= 0 ||
+      !Number.isFinite(contractSize) || contractSize <= 0) {
+    message('Please enter valid account details.', 'error');
+    return;
+  }
+
+  const button = $('saveAccount');
+  button.disabled = true;
+
+  const payload = {
+    account_name: name,
+    account_type: type,
+    starting_balance: balance,
+    account_currency: 'USD',
+    contract_size: contractSize
+  };
+
+  try {
+    if (editingAccountId) {
+      const { error } = await client
+        .from('trading_accounts')
+        .update(payload)
+        .eq('id', editingAccountId)
+        .eq('user_id', currentUser.id);
+
+      if (error) throw error;
+
+      message('Account updated successfully.', 'success');
+
+    } else {
+      const { data, error } = await client
+        .from('trading_accounts')
+        .insert({
+          ...payload,
+          user_id: currentUser.id
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      selectedAccountId = data.id;
+      message('Your trading account was created successfully.', 'success');
+    }
+
+    resetForm();
+    await loadAccounts();
+
+  } catch (error) {
+    message('Account operation failed: ' + error.message, 'error');
+  } finally {
+    button.disabled = false;
+  }
+});
+
+$('cancelEdit').addEventListener('click', () => {
+  resetForm();
+  message('Editing cancelled.');
+});
+
+async function startApp() {
+  try {
+    const { data, error } = await client.auth.getSession();
+    if (error) throw error;
+
+    if (!data.session) {
+      currentUser = null;
+      showLogin('Please sign in using your invited Google account.');
+      return;
+    }
+
+    currentUser = data.session.user;
+
+    const { data: adminResult, error: adminError } =
+      await client.rpc('is_morse_admin');
+
+    if (adminError) throw adminError;
+
+    isAdmin = adminResult === true;
+
+    showApp();
+    message('Loading your trading accounts...');
+
+    await loadAccounts();
+
+    message(
+      accounts.length
+        ? 'Your trading accounts are ready.'
+        : 'Welcome! Create your first trading account.',
+      'success'
     );
 
-    function showStatus(message, isError = false) {
-      status.textContent = message;
-      statusDot.classList.toggle('error', isError);
-    }
+  } catch (error) {
+    showLogin('Connection or permission error: ' + error.message);
+    $('login').hidden = true;
+  }
+}
 
-    async function checkSession() {
-      try {
-        const { data, error } =
-          await client.auth.getSession();
+$('login').addEventListener('click', async () => {
+  $('login').disabled = true;
+  $('loginStatus').textContent = 'Connecting to Google...';
 
-        if (error) throw error;
+  const { error } = await client.auth.signInWithOAuth({
+    provider:'google',
+    options:{redirectTo:window.location.href}
+  });
 
-        if (!data.session) {
-          login.hidden = false;
-          logout.hidden = true;
+  if (error) {
+    $('loginStatus').textContent = 'Login error: ' + error.message;
+    $('login').disabled = false;
+  }
+});
 
-          showStatus(
-            'Please sign in using your invited Google account.'
-          );
-          return;
-        }
+$('logout').addEventListener('click', async () => {
+  $('logout').disabled = true;
 
-        login.hidden = true;
-        logout.hidden = false;
+  const { error } = await client.auth.signOut();
 
-        showStatus('Verifying account permissions...');
+  if (error) {
+    message('Sign-out error: ' + error.message, 'error');
+    $('logout').disabled = false;
+    return;
+  }
 
-        const { data: isAdmin, error: adminError } =
-          await client.rpc('is_morse_admin');
+  currentUser = null;
+  isAdmin = false;
+  accounts = [];
+  selectedAccountId = null;
+  showLogin('You have signed out successfully.');
+  $('logout').disabled = false;
+});
 
-        if (adminError) throw adminError;
+client.auth.onAuthStateChange((event) => {
+  if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') {
+    setTimeout(startApp, 0);
+  }
+});
 
-        const email = data.session.user.email;
-
-        if (isAdmin === true) {
-          showStatus(
-            'Signed in as ' + email +
-            ' · Administrator access verified.'
-          );
-        } else {
-          showStatus(
-            'Signed in as ' + email +
-            ' · Trader access verified.'
-          );
-        }
-
-      } catch (error) {
-        login.hidden = true;
-        logout.hidden = false;
-
-        showStatus(
-          'Verification error: ' + error.message,
-          true
-        );
-      }
-    }
-
-    login.addEventListener('click', async () => {
-      login.disabled = true;
-      showStatus('Connecting securely to Google...');
-
-      try {
-        const { error } =
-          await client.auth.signInWithOAuth({
-            provider: 'google',
-            options: {
-              redirectTo: window.location.href
-            }
-          });
-
-        if (error) throw error;
-
-      } catch (error) {
-        showStatus('Login error: ' + error.message, true);
-        login.disabled = false;
-      }
-    });
-
-    logout.addEventListener('click', async () => {
-      logout.disabled = true;
-
-      try {
-        const { error } = await client.auth.signOut();
-
-        if (error) throw error;
-
-        await checkSession();
-
-      } catch (error) {
-        showStatus('Sign-out error: ' + error.message, true);
-      }
-
-      logout.disabled = false;
-    });
-
-    client.auth.onAuthStateChange((event) => {
-      if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') {
-        checkSession();
-      }
-    });
-
-    checkSession();
-  </script>
+startApp();
+</script>
 </body>
 </html>
