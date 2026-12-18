@@ -1,0 +1,188 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MORSE TRADE — Private Beta</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #060A11;
+      color: #F3F5F8;
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+
+    .card {
+      width: min(400px, 100%);
+      padding: 32px;
+      background: #101E33;
+      border: 1px solid rgba(200,170,112,.3);
+      border-radius: 16px;
+      text-align: center;
+    }
+
+    h1 {
+      color: #C8AA70;
+      letter-spacing: 4px;
+    }
+
+    p {
+      color: #8B9AAF;
+      line-height: 1.6;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 15px;
+      border: 0;
+      border-radius: 8px;
+      background: #C8AA70;
+      color: #101820;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    #status {
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="card">
+    <h1>MORSE TRADE</h1>
+    <p>Private Beta Trading Journal</p>
+
+    <p id="status">Initializing secure connection...</p>
+
+    <button id="login" hidden>
+      Continue with Google
+    </button>
+
+    <button id="logout" hidden>
+      Sign out
+    </button>
+  </main>
+
+  <script>
+    const SUPABASE_URL =
+      'https://szkkzjmjvdcqltiuumsx.supabase.co';
+
+    const SUPABASE_KEY =
+      'sb_publishable_KvYT4T_oPF1RE7uEgkYwYQ_Ks_b7zi3';
+
+    const status = document.getElementById('status');
+    const login = document.getElementById('login');
+    const logout = document.getElementById('logout');
+
+    const client = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    async function checkSession() {
+      try {
+        const { data, error } =
+          await client.auth.getSession();
+
+        if (error) throw error;
+
+        if (data.session) {
+          login.hidden = true;
+          logout.hidden = false;
+
+          status.textContent =
+            'Signed in as ' +
+            data.session.user.email +
+            '. Authentication is working.';
+
+        } else {
+          login.hidden = false;
+          logout.hidden = true;
+
+          status.textContent =
+            'Please sign in using your invited Google account.';
+        }
+
+      } catch (error) {
+        login.hidden = true;
+        logout.hidden = true;
+
+        status.textContent =
+          'Session error: ' + error.message;
+      }
+    }
+
+    login.addEventListener('click', async () => {
+      login.disabled = true;
+      status.textContent = 'Connecting to Google...';
+
+      try {
+        const { error } =
+          await client.auth.signInWithOAuth({
+            provider: 'google',
+            options: {
+              redirectTo: window.location.href
+            }
+          });
+
+        if (error) throw error;
+
+      } catch (error) {
+        status.textContent =
+          'Login error: ' + error.message;
+
+        login.disabled = false;
+      }
+    });
+
+    logout.addEventListener('click', async () => {
+      logout.disabled = true;
+
+      const { error } = await client.auth.signOut();
+
+      if (error) {
+        status.textContent =
+          'Sign-out error: ' + error.message;
+
+        logout.disabled = false;
+        return;
+      }
+
+      await checkSession();
+      logout.disabled = false;
+    });
+
+    client.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') {
+        checkSession();
+      }
+    });
+
+    checkSession();
+  </script>
+</body>
+</html>
