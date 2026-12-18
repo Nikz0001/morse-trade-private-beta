@@ -115,9 +115,29 @@
           logout.hidden = false;
 
           status.textContent =
-            'Signed in as ' +
-            data.session.user.email +
-            '. Authentication is working.';
+            'Checking account permissions...';
+
+          // Verify administrator access
+          const { data: isAdmin, error: adminError } =
+            await client.rpc('is_morse_admin');
+
+          if (adminError) {
+            throw adminError;
+          }
+
+          if (isAdmin === true) {
+            status.textContent =
+              'Signed in as ' +
+              data.session.user.email +
+              '. Authentication is working. ' +
+              'Administrator: YES';
+          } else {
+            status.textContent =
+              'Signed in as ' +
+              data.session.user.email +
+              '. Authentication is working. ' +
+              'Administrator: NO';
+          }
 
         } else {
           login.hidden = false;
@@ -129,10 +149,10 @@
 
       } catch (error) {
         login.hidden = true;
-        logout.hidden = true;
+        logout.hidden = false;
 
         status.textContent =
-          'Session error: ' + error.message;
+          'Verification error: ' + error.message;
       }
     }
 
@@ -176,7 +196,7 @@
       logout.disabled = false;
     });
 
-    client.auth.onAuthStateChange((event, session) => {
+    client.auth.onAuthStateChange((event) => {
       if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') {
         checkSession();
       }
