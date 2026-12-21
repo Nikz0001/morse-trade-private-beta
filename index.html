@@ -33,7 +33,7 @@ body{
     var(--bg);
 }
 
-button,input,select{font:inherit}
+button,input,select,textarea{font:inherit}
 button{cursor:pointer}
 [hidden]{display:none!important}
 
@@ -196,8 +196,8 @@ input,select{
   outline:none;
 }
 
-input:focus,select:focus{border-color:var(--gold)}
-select option{background:#101E33;color:white}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+select option{background:#101E33;color:white}\ntextarea{width:100%;padding:12px 13px;border-radius:10px;color:var(--text);background:rgba(0,0,0,.25);border:1px solid var(--border);outline:none;resize:vertical;font:inherit}
 
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 
@@ -405,6 +405,34 @@ footer{
   .nav-btn{padding:10px;font-size:12px}
   .dashboard-panel{padding:16px}
 }
+
+/* STAGE 4 — TRADE JOURNAL */
+.trade-section{display:grid;gap:20px}
+.trade-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,1fr);gap:20px}
+.trade-form-panel,.trade-history-panel{padding:22px;min-width:0}
+.trade-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.trade-form-grid .full{grid-column:1/-1}
+.field-hint{font-size:10px;color:var(--muted);margin-top:6px;line-height:1.5}
+.readonly-field{opacity:.85}
+.trade-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.trade-table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px}
+.trade-table{width:100%;border-collapse:collapse;min-width:850px;font-size:11px}
+.trade-table th,.trade-table td{padding:12px 11px;text-align:left;border-bottom:1px solid rgba(255,255,255,.08);white-space:nowrap}
+.trade-table th{color:var(--muted);font-weight:600;background:rgba(0,0,0,.18)}
+.trade-table tr:last-child td{border-bottom:0}
+.trade-table td strong{font-size:12px}
+.trade-actions{display:flex;gap:6px}
+.trade-actions button{padding:7px 9px;font-size:10px}
+.outcome-win{color:var(--green)}.outcome-loss{color:var(--red)}.outcome-breakeven{color:var(--gold)}
+.trade-message{font-size:12px;color:var(--muted);line-height:1.6;min-height:18px}
+.trade-message.error{color:#F19B9B}.trade-message.success{color:var(--green)}
+.trade-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.trade-summary .stat-card{padding:15px}
+.trade-summary .stat-value{font-size:18px}
+.trade-file{padding:10px;border:1px dashed var(--border);border-radius:10px}
+@media(max-width:900px){.trade-layout{grid-template-columns:1fr}}
+@media(max-width:540px){.trade-form-grid{grid-template-columns:1fr}.trade-form-grid .full{grid-column:auto}.trade-summary{grid-template-columns:1fr 1fr}}
+
 </style>
 </head>
 
@@ -449,6 +477,9 @@ footer{
       </button>
       <button class="nav-btn" id="accountManagerNav" type="button">
         Account Manager
+      </button>
+      <button class="nav-btn" id="tradeJournalNav" type="button">
+        Trade Journal
       </button>
     </nav>
 
@@ -561,6 +592,174 @@ footer{
         </div>
       </div>
 
+    </section>
+
+    <!-- TRADE JOURNAL VIEW -->
+    <section id="tradeJournalView" class="trade-section" style="display:none">
+      <div class="page-title">
+        <p class="eyebrow">EXECUTION & DISCIPLINE</p>
+        <h2>Trade Journal</h2>
+        <p class="subtitle">Record closed XAUUSD trades, review execution and track your process.</p>
+      </div>
+
+      <div class="notice" id="tradeAccountNotice">
+        Trades are saved to your selected active account. Enter actual results from your trading platform.
+        Journal records do not change your broker balance.
+      </div>
+
+      <div class="trade-summary">
+        <div class="glass stat-card">
+          <div class="stat-label">Selected Account</div>
+          <div class="stat-value" id="tradeSelectedAccount" style="font-size:15px">—</div>
+        </div>
+        <div class="glass stat-card">
+          <div class="stat-label">Journal Balance</div>
+          <div class="stat-value" id="tradeJournalBalance">$0.00</div>
+        </div>
+        <div class="glass stat-card">
+          <div class="stat-label">Recorded Trades</div>
+          <div class="stat-value" id="tradeCount">0</div>
+        </div>
+      </div>
+
+      <div class="trade-layout">
+        <section class="glass trade-form-panel">
+          <h3 id="tradeFormTitle">Record Closed Trade</h3>
+          <form id="tradeForm">
+            <div class="trade-form-grid">
+              <div>
+                <label for="tradeDate">Trade date</label>
+                <input id="tradeDate" type="date" required>
+              </div>
+              <div>
+                <label for="tradeSession">Trading session</label>
+                <select id="tradeSession">
+                  <option value="Asia">Asia</option>
+                  <option value="London">London</option>
+                  <option value="New York">New York</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div>
+                <label for="tradeSetup">Setup / strategy</label>
+                <input id="tradeSetup" maxlength="120" placeholder="e.g. Liquidity sweep + FVG">
+              </div>
+              <div>
+                <label for="tradeDirection">Direction</label>
+                <select id="tradeDirection" required>
+                  <option value="BUY">BUY</option>
+                  <option value="SELL">SELL</option>
+                </select>
+              </div>
+              <div>
+                <label for="tradeEntry">Entry price</label>
+                <input id="tradeEntry" type="number" step="0.00001" min="0.00001" required>
+              </div>
+              <div>
+                <label for="tradeStop">Stop loss</label>
+                <input id="tradeStop" type="number" step="0.00001" min="0.00001" required>
+              </div>
+              <div>
+                <label for="tradeTarget">Take profit</label>
+                <input id="tradeTarget" type="number" step="0.00001" min="0.00001" required>
+              </div>
+              <div>
+                <label for="tradeExit">Exit price</label>
+                <input id="tradeExit" type="number" step="0.00001" min="0.00001" required>
+              </div>
+              <div>
+                <label for="tradeBalanceBefore">Balance before trade (USD)</label>
+                <input id="tradeBalanceBefore" type="number" min="0" step="0.01" required>
+                <div class="field-hint">Prefilled from journal balance. This is not your live broker balance.</div>
+              </div>
+              <div>
+                <label for="tradeRiskPercent">Risk (%)</label>
+                <input id="tradeRiskPercent" type="number" min="0.0001" step="0.01" required>
+              </div>
+              <div>
+                <label for="tradeRiskAmount">Risk amount (USD)</label>
+                <input id="tradeRiskAmount" class="readonly-field" type="number" step="0.01" readonly>
+                <div class="field-hint">Calculated from balance before trade × risk percentage.</div>
+              </div>
+              <div>
+                <label for="tradeLotSize">Lot size</label>
+                <input id="tradeLotSize" type="number" min="0.00001" step="0.00001" required>
+              </div>
+              <div>
+                <label for="tradeActualPL">Actual P/L (USD)</label>
+                <input id="tradeActualPL" type="number" step="0.01" required value="0">
+                <div class="field-hint">Enter the actual result shown by MT5, including commission/swaps if desired.</div>
+              </div>
+              <div>
+                <label for="tradeOutcome">Outcome</label>
+                <select id="tradeOutcome" required>
+                  <option value="Win">Win</option>
+                  <option value="Loss">Loss</option>
+                  <option value="Breakeven">Breakeven</option>
+                </select>
+              </div>
+              <div>
+                <label for="tradeActualR">Actual R</label>
+                <input id="tradeActualR" class="readonly-field" type="number" step="0.01" readonly>
+                <div class="field-hint">Calculated as actual P/L ÷ risk amount.</div>
+              </div>
+              <div>
+                <label for="tradeRules">Followed trading rules?</label>
+                <select id="tradeRules">
+                  <option value="Yes">Yes</option>
+                  <option value="No">No</option>
+                  <option value="Partially">Partially</option>
+                </select>
+              </div>
+              <div>
+                <label for="tradeEmotion">Emotion</label>
+                <select id="tradeEmotion">
+                  <option value="">Select emotion</option>
+                  <option value="Calm">Calm</option>
+                  <option value="Confident">Confident</option>
+                  <option value="Fearful">Fearful</option>
+                  <option value="Greedy">Greedy</option>
+                  <option value="FOMO">FOMO</option>
+                  <option value="Frustrated">Frustrated</option>
+                  <option value="Revenge trading">Revenge trading</option>
+                  <option value="Impatient">Impatient</option>
+                </select>
+              </div>
+              <div class="full">
+                <label for="tradeScreenshot">Trade screenshot (JPG, PNG or WEBP; max 5 MB)</label>
+                <input id="tradeScreenshot" class="trade-file" type="file" accept="image/jpeg,image/png,image/webp">
+                <div class="field-hint" id="existingScreenshot"></div>
+              </div>
+              <div class="full">
+                <label for="tradeNotes">Trade notes</label>
+                <textarea id="tradeNotes" rows="3" maxlength="3000" placeholder="What happened during this trade?"></textarea>
+              </div>
+              <div class="full">
+                <label for="tradeLesson">Lesson learned</label>
+                <textarea id="tradeLesson" rows="3" maxlength="3000" placeholder="What will you repeat or improve next time?"></textarea>
+              </div>
+            </div>
+            <div class="form-actions" style="margin-top:16px">
+              <button type="submit" id="saveTrade" class="primary">Save Trade</button>
+              <button type="button" id="cancelTradeEdit" hidden>Cancel Edit</button>
+            </div>
+            <div id="tradeMessage" class="trade-message" aria-live="polite"></div>
+          </form>
+        </section>
+
+        <section class="glass trade-history-panel">
+          <div class="trade-toolbar">
+            <div>
+              <h3 style="margin:0 0 5px">Trade History</h3>
+              <div class="field-hint">Showing records for the selected account.</div>
+            </div>
+            <button type="button" class="small-btn" id="refreshTrades">Refresh</button>
+          </div>
+          <div id="tradeHistory" class="trade-table-wrap">
+            <div class="empty">Select an account to load trade history.</div>
+          </div>
+        </section>
+      </div>
     </section>
 
     <!-- ACCOUNT MANAGER VIEW -->
@@ -685,28 +884,32 @@ const $ = id => document.getElementById(id);
 
 const dashboardNav = $('dashboardNav');
 const accountManagerNav = $('accountManagerNav');
+const tradeJournalNav = $('tradeJournalNav');
 
 const dashboardView = $('dashboardView');
 const accountManagerView = $('accountManagerView');
+const tradeJournalView = $('tradeJournalView');
 
-function showDashboard() {
-  dashboardView.style.display = 'grid';
-  accountManagerView.style.display = 'none';
-
-  dashboardNav.classList.add('active');
-  accountManagerNav.classList.remove('active');
+function setActiveView(view) {
+  dashboardView.style.display = view === 'dashboard' ? 'grid' : 'none';
+  accountManagerView.style.display = view === 'accounts' ? 'block' : 'none';
+  tradeJournalView.style.display = view === 'journal' ? 'grid' : 'none';
+  dashboardNav.classList.toggle('active', view === 'dashboard');
+  accountManagerNav.classList.toggle('active', view === 'accounts');
+  tradeJournalNav.classList.toggle('active', view === 'journal');
 }
 
-function showAccountManager() {
-  dashboardView.style.display = 'none';
-  accountManagerView.style.display = 'block';
-
-  dashboardNav.classList.remove('active');
-  accountManagerNav.classList.add('active');
+function showDashboard() { setActiveView('dashboard'); }
+function showAccountManager() { setActiveView('accounts'); }
+function showTradeJournal() {
+  setActiveView('journal');
+  prepareTradeForm();
+  loadTrades().catch(error => tradeMessage('Could not load trades: ' + error.message, 'error'));
 }
 
 dashboardNav.addEventListener('click', showDashboard);
 accountManagerNav.addEventListener('click', showAccountManager);
+tradeJournalNav.addEventListener('click', showTradeJournal);
 
 // ==========================================
 // APPLICATION STATE
@@ -717,6 +920,9 @@ let isAdmin = false;
 let accounts = [];
 let selectedAccountId = null;
 let editingAccountId = null;
+let trades = [];
+let editingTradeId = null;
+let currentScreenshotPath = '';
 
 // ==========================================
 // HELPER FUNCTIONS
@@ -778,9 +984,14 @@ async function loadAccounts() {
 
   accounts = data || [];
 
-  if (!accounts.some(a => a.id === selectedAccountId)) {
-    const firstActive = accounts.find(a => a.is_active);
-    selectedAccountId = firstActive ? firstActive.id : null;
+  const selectedIsOwned = accounts.some(a =>
+    a.id === selectedAccountId && a.user_id === currentUser.id && a.is_active
+  );
+  if (!selectedIsOwned) {
+    const firstOwnedActive = accounts.find(a =>
+      a.user_id === currentUser.id && a.is_active
+    );
+    selectedAccountId = firstOwnedActive ? firstOwnedActive.id : null;
   }
 
   renderAccounts();
@@ -955,6 +1166,10 @@ $('accountList').addEventListener('click', async event => {
 
     selectedAccountId = id;
     renderAccounts();
+    if (tradeJournalView.style.display !== 'none') {
+      loadTrades().catch(error => tradeMessage('Could not load trades: ' + error.message, 'error'));
+    }
+    renderDashboardPerformance();
 
     message(
       'Selected account: ' + account.account_name,
@@ -1102,6 +1317,425 @@ $('cancelEdit').addEventListener('click', () => {
   message('Editing cancelled.');
 });
 
+
+// ==========================================
+// STAGE 4 — TRADE JOURNAL
+// ==========================================
+
+const SCREENSHOT_BUCKET = 'morse-trade-screenshots';
+const MAX_SCREENSHOT_BYTES = 5 * 1024 * 1024;
+
+function tradeMessage(text, type='') {
+  $('tradeMessage').textContent = text;
+  $('tradeMessage').className = 'trade-message ' + type;
+}
+
+function selectedOwnedAccount() {
+  return accounts.find(a => a.id === selectedAccountId &&
+    a.user_id === currentUser?.id && a.is_active);
+}
+
+function accountTrades(accountId=selectedAccountId) {
+  return trades.filter(t => t.account_id === accountId);
+}
+
+function journalBalance(account) {
+  if (!account) return 0;
+  const realized = trades
+    .filter(t => t.account_id === account.id && t.user_id === currentUser.id)
+    .reduce((sum, t) => sum + Number(t.actual_pl || 0), 0);
+  return Number(account.starting_balance || 0) + realized;
+}
+
+function updateRiskCalculations() {
+  const balance = Number($('tradeBalanceBefore').value || 0);
+  const riskPercent = Number($('tradeRiskPercent').value || 0);
+  const riskAmount = balance > 0 && riskPercent > 0
+    ? balance * riskPercent / 100 : 0;
+  const actualPL = Number($('tradeActualPL').value || 0);
+  $('tradeRiskAmount').value = riskAmount ? riskAmount.toFixed(2) : '';
+  $('tradeActualR').value = riskAmount > 0
+    ? (actualPL / riskAmount).toFixed(2) : '';
+}
+
+function prepareTradeForm() {
+  const account = selectedOwnedAccount();
+  $('tradeSelectedAccount').textContent = account ? account.account_name : 'No eligible account';
+  $('tradeJournalBalance').textContent = money(account ? journalBalance(account) : 0);
+  $('tradeCount').textContent = accountTrades().length;
+  $('tradeAccountNotice').textContent = account
+    ? 'Recording closed XAUUSD trades for ' + account.account_name + '. Your broker balance is never changed by this journal.'
+    : 'Select one of your own active trading accounts in Account Manager before recording trades.';
+  $('tradeForm').querySelectorAll('input,select,textarea,button').forEach(el => {
+    if (el.id !== 'cancelTradeEdit') el.disabled = !account;
+  });
+  $('saveTrade').disabled = !account;
+  if (!editingTradeId) {
+    $('tradeBalanceBefore').value = account ? journalBalance(account).toFixed(2) : '';
+    updateRiskCalculations();
+  }
+}
+
+async function loadTrades() {
+  const account = selectedOwnedAccount();
+  if (!account) {
+    trades = [];
+    $('tradeHistory').innerHTML = '<div class="empty">Choose one of your own active accounts in Account Manager to view or record trades.</div>';
+    prepareTradeForm();
+    renderDashboardPerformance();
+    return;
+  }
+
+  $('tradeHistory').innerHTML = '<div class="empty">Loading trade history...</div>';
+  const { data, error } = await client
+    .from('trades')
+    .select('*')
+    .eq('user_id', currentUser.id)
+    .order('trade_date', {ascending:false})
+    .order('created_at', {ascending:false});
+
+  if (error) throw error;
+  trades = data || [];
+  renderTradeHistory();
+  prepareTradeForm();
+  renderDashboardPerformance();
+}
+
+function renderTradeHistory() {
+  const account = selectedOwnedAccount();
+  const rows = accountTrades();
+  if (!account) {
+    $('tradeHistory').innerHTML = '<div class="empty">Select your own active account first.</div>';
+    return;
+  }
+  if (!rows.length) {
+    $('tradeHistory').innerHTML = '<div class="empty">No trades recorded for this account yet. Your first journal entry will appear here.</div>';
+    return;
+  }
+
+  $('tradeHistory').innerHTML = `
+    <table class="trade-table">
+      <thead><tr>
+        <th>Date</th><th>Session</th><th>Direction</th><th>Entry</th>
+        <th>Exit</th><th>Lot</th><th>Actual P/L</th><th>Actual R</th>
+        <th>Outcome</th><th>Screenshot</th><th>Actions</th>
+      </tr></thead>
+      <tbody>
+        ${rows.map(t => `
+          <tr>
+            <td>${escapeHTML(t.trade_date)}</td>
+            <td>${escapeHTML(t.session || '—')}</td>
+            <td><strong>${escapeHTML(t.direction)}</strong></td>
+            <td>${Number(t.entry).toFixed(2)}</td>
+            <td>${Number(t.exit_price).toFixed(2)}</td>
+            <td>${Number(t.lot_size).toFixed(2)}</td>
+            <td class="${Number(t.actual_pl) > 0 ? 'positive' : Number(t.actual_pl) < 0 ? 'negative' : ''}">${money(t.actual_pl)}</td>
+            <td>${Number(t.actual_r || 0).toFixed(2)}R</td>
+            <td class="outcome-${String(t.outcome).toLowerCase()}">${escapeHTML(t.outcome)}</td>
+            <td>${t.screenshot_url ? `<button type="button" class="small-btn" data-trade-action="screenshot" data-id="${t.id}">View</button>` : '—'}</td>
+            <td><div class="trade-actions">
+              <button type="button" data-trade-action="edit" data-id="${t.id}">Edit</button>
+              <button type="button" class="danger" data-trade-action="delete" data-id="${t.id}">Delete</button>
+            </div></td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>`;
+}
+
+function resetTradeForm() {
+  editingTradeId = null;
+  currentScreenshotPath = '';
+  $('tradeForm').reset();
+  $('tradeDate').value = new Date().toLocaleDateString('en-CA');
+  $('tradeActualPL').value = '0';
+  $('tradeOutcome').value = 'Win';
+  $('tradeFormTitle').textContent = 'Record Closed Trade';
+  $('saveTrade').textContent = 'Save Trade';
+  $('cancelTradeEdit').hidden = true;
+  $('existingScreenshot').textContent = '';
+  prepareTradeForm();
+  updateRiskCalculations();
+}
+
+function editTrade(id) {
+  const t = trades.find(x => x.id === id);
+  if (!t || t.user_id !== currentUser.id || t.account_id !== selectedAccountId) {
+    tradeMessage('You can only edit your own trade in the selected account.', 'error');
+    return;
+  }
+  editingTradeId = id;
+  currentScreenshotPath = t.screenshot_url || '';
+  $('tradeDate').value = t.trade_date;
+  $('tradeSession').value = t.session || 'Asia';
+  $('tradeSetup').value = t.setup || '';
+  $('tradeDirection').value = t.direction;
+  $('tradeEntry').value = t.entry;
+  $('tradeStop').value = t.stop_loss;
+  $('tradeTarget').value = t.take_profit ?? '';
+  $('tradeExit').value = t.exit_price;
+  $('tradeBalanceBefore').value = t.balance_before;
+  $('tradeRiskPercent').value = t.risk_percent;
+  $('tradeLotSize').value = t.lot_size;
+  $('tradeActualPL').value = t.actual_pl;
+  $('tradeOutcome').value = t.outcome;
+  $('tradeRules').value = t.followed_rules || 'Yes';
+  $('tradeEmotion').value = t.emotion || '';
+  $('tradeNotes').value = t.notes || '';
+  $('tradeLesson').value = t.lesson || '';
+  $('tradeScreenshot').value = '';
+  $('existingScreenshot').textContent = currentScreenshotPath ? 'A screenshot is already attached. Upload a new image to replace it.' : 'No screenshot attached.';
+  $('tradeFormTitle').textContent = 'Edit Closed Trade';
+  $('saveTrade').textContent = 'Save Changes';
+  $('cancelTradeEdit').hidden = false;
+  updateRiskCalculations();
+  $('tradeFormTitle').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+async function uploadTradeScreenshot(file, oldPath) {
+  if (!file) return oldPath || '';
+  if (file.size > MAX_SCREENSHOT_BYTES) throw new Error('Screenshot exceeds the 5 MB limit.');
+  const allowed = ['image/jpeg','image/png','image/webp'];
+  if (!allowed.includes(file.type)) throw new Error('Use a JPG, PNG or WEBP image.');
+  const extension = file.type === 'image/jpeg' ? 'jpg' : file.type.split('/')[1];
+  const path = `${currentUser.id}/${selectedAccountId}/${crypto.randomUUID()}.${extension}`;
+  const { error } = await client.storage.from(SCREENSHOT_BUCKET).upload(path, file, {
+    contentType:file.type, upsert:false
+  });
+  if (error) throw error;
+  return path;
+}
+
+async function openTradeScreenshot(path) {
+  const { data, error } = await client.storage.from(SCREENSHOT_BUCKET).createSignedUrl(path, 60);
+  if (error) throw error;
+  window.open(data.signedUrl, '_blank', 'noopener');
+}
+
+function renderDashboardPerformance() {
+  const ownedAccounts = accounts.filter(a => a.user_id === currentUser?.id);
+  const allOwnedTrades = trades.filter(t => t.user_id === currentUser?.id);
+  const selected = ownedAccounts.find(a => a.id === selectedAccountId);
+  const selectedTrades = selected
+    ? allOwnedTrades.filter(t => t.account_id === selected.id) : [];
+
+  const summarize = list => {
+    const net = list.reduce((sum,t) => sum + Number(t.actual_pl || 0),0);
+    const wins = list.filter(t => t.outcome === 'Win').length;
+    const grossProfit = list.filter(t => Number(t.actual_pl)>0).reduce((sum,t)=>sum+Number(t.actual_pl),0);
+    const grossLoss = Math.abs(list.filter(t => Number(t.actual_pl)<0).reduce((sum,t)=>sum+Number(t.actual_pl),0));
+    const rValues = list.filter(t => t.actual_r !== null && t.actual_r !== undefined).map(t=>Number(t.actual_r));
+    return {
+      net, count:list.length, winRate:list.length ? wins/list.length*100 : null,
+      pf:grossLoss ? grossProfit/grossLoss : (grossProfit>0 ? Infinity : null),
+      avgR:rValues.length ? rValues.reduce((a,b)=>a+b,0)/rValues.length : null
+    };
+  };
+  const selectedStats = summarize(selectedTrades);
+  const overallStats = summarize(allOwnedTrades);
+  $('dashBalance').textContent = money(selected ? Number(selected.starting_balance)+selectedStats.net : 0);
+  $('dashNetPL').textContent = money(selectedStats.net);
+  $('dashWinRate').textContent = selectedStats.winRate === null ? '—' : selectedStats.winRate.toFixed(1)+'%';
+  $('dashTrades').textContent = selectedStats.count;
+  $('dashProfitFactor').textContent = selectedStats.pf === Infinity ? '∞' : selectedStats.pf === null ? '—' : selectedStats.pf.toFixed(2);
+  $('dashAverageR').textContent = selectedStats.avgR === null ? '—' : selectedStats.avgR.toFixed(2)+'R';
+  const daily = {};
+  selectedTrades.forEach(t => { daily[t.trade_date] = (daily[t.trade_date]||0)+Number(t.actual_pl||0); });
+  const dailyEntries = Object.entries(daily);
+  const best = dailyEntries.length ? dailyEntries.reduce((a,b)=>b[1]>a[1]?b:a) : null;
+  const worst = dailyEntries.length ? dailyEntries.reduce((a,b)=>b[1]<a[1]?b:a) : null;
+  $('dashBestDay').textContent = best ? money(best[1]) : '—';
+  $('dashWorstDay').textContent = worst ? money(worst[1]) : '—';
+  $('overallNetPL').textContent = money(overallStats.net);
+  $('overallTrades').textContent = overallStats.count;
+  $('overallWinRate').textContent = overallStats.winRate === null ? '—' : overallStats.winRate.toFixed(1)+'%';
+  $('overallProfitFactor').textContent = overallStats.pf === Infinity ? '∞' : overallStats.pf === null ? '—' : overallStats.pf.toFixed(2);
+  $('accountComparison').innerHTML = ownedAccounts.length ? ownedAccounts.map(a => {
+    const stats = summarize(allOwnedTrades.filter(t=>t.account_id===a.id));
+    return `<div class="comparison-row"><div><strong>${escapeHTML(a.account_name)}</strong><div class="field-hint">${stats.count} closed trades</div></div><strong class="${stats.net>0?'positive':stats.net<0?'negative':''}">${money(stats.net)}</strong></div>`;
+  }).join('') : '<div class="empty-dashboard">Create an account to see account comparisons.</div>';
+  drawPLCharts(selectedTrades);
+}
+
+function drawPLCharts(list) {
+  const draw = (id, values, cumulative=false) => {
+    const canvas = $(id);
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const width = Math.max(260, rect.width || 500);
+    const height = 260;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = width*dpr; canvas.height = height*dpr;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr,dpr);
+    ctx.clearRect(0,0,width,height);
+    if (!values.length) {
+      ctx.fillStyle = '#8B9AAF'; ctx.font='12px Arial'; ctx.textAlign='center';
+      ctx.fillText('No closed trades recorded yet',width/2,height/2);
+      return;
+    }
+    const pad=28, min=Math.min(0,...values), max=Math.max(0,...values);
+    const range=(max-min)||1;
+    const y=v=>height-pad-((v-min)/range)*(height-pad*2);
+    ctx.strokeStyle='rgba(255,255,255,.15)';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(pad,y(0));ctx.lineTo(width-pad,y(0));ctx.stroke();
+    ctx.strokeStyle='#C8AA70';ctx.lineWidth=2;ctx.beginPath();
+    values.forEach((v,i)=>{
+      const x=pad+(values.length===1?0:i*(width-pad*2)/(values.length-1));
+      if(i===0)ctx.moveTo(x,y(v));else ctx.lineTo(x,y(v));
+    });
+    ctx.stroke();
+    values.forEach((v,i)=>{
+      const x=pad+(values.length===1?0:i*(width-pad*2)/(values.length-1));
+      ctx.fillStyle='#C8AA70';ctx.beginPath();ctx.arc(x,y(v),3,0,Math.PI*2);ctx.fill();
+    });
+  };
+  const dailyMap = {};
+  [...list].sort((a,b)=>a.trade_date.localeCompare(b.trade_date)).forEach(t=>{
+    dailyMap[t.trade_date]=(dailyMap[t.trade_date]||0)+Number(t.actual_pl||0);
+  });
+  const dailyValues=Object.values(dailyMap);
+  let running=0;
+  const cumulative=dailyValues.map(v=>(running+=v));
+  draw('dailyPLChart',dailyValues);
+  draw('cumulativePLChart',cumulative,true);
+}
+
+$('tradeBalanceBefore').addEventListener('input', updateRiskCalculations);
+$('tradeRiskPercent').addEventListener('input', updateRiskCalculations);
+$('tradeActualPL').addEventListener('input', updateRiskCalculations);
+
+$('tradeForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  const account = selectedOwnedAccount();
+  if (!account) { tradeMessage('Select one of your own active accounts first.', 'error'); return; }
+
+  const entry=Number($('tradeEntry').value);
+  const stop=Number($('tradeStop').value);
+  const target=Number($('tradeTarget').value);
+  const exit=Number($('tradeExit').value);
+  const balance=Number($('tradeBalanceBefore').value);
+  const riskPercent=Number($('tradeRiskPercent').value);
+  const lot=Number($('tradeLotSize').value);
+  const actualPL=Number($('tradeActualPL').value);
+  const riskAmount=balance*riskPercent/100;
+  const plannedRR=Math.abs(target-entry)/Math.abs(entry-stop);
+  const actualR=riskAmount>0 ? actualPL/riskAmount : 0;
+  const direction=$('tradeDirection').value;
+  const validStops = direction==='BUY' ? stop<entry && target>entry : stop>entry && target<entry;
+
+  if (![entry,stop,target,exit,balance,riskPercent,lot,actualPL].every(Number.isFinite) ||
+      entry<=0 || stop<=0 || target<=0 || exit<=0 || balance<0 ||
+      riskPercent<=0 || lot<=0 || riskAmount<=0 || !validStops) {
+    tradeMessage('Check your prices and risk details. BUY requires SL below entry and TP above entry; SELL requires the reverse.', 'error');
+    return;
+  }
+
+  const button=$('saveTrade');
+  button.disabled=true;
+  let newScreenshotPath=currentScreenshotPath;
+  let uploadedNewPath='';
+  try {
+    const file=$('tradeScreenshot').files[0];
+    if(file) {
+      uploadedNewPath=await uploadTradeScreenshot(file,currentScreenshotPath);
+      newScreenshotPath=uploadedNewPath;
+    }
+    const payload={
+      user_id:currentUser.id,
+      account_id:account.id,
+      trade_date:$('tradeDate').value,
+      session:$('tradeSession').value,
+      setup:$('tradeSetup').value.trim(),
+      direction,
+      entry, stop_loss:stop, take_profit:target, exit_price:exit,
+      balance_before:balance,
+      risk_percent:riskPercent,
+      risk_amount:riskAmount,
+      lot_size:lot,
+      stop_pips:0,
+      target_pips:0,
+      planned_rr:plannedRR,
+      actual_pl:actualPL,
+      actual_r:actualR,
+      outcome:$('tradeOutcome').value,
+      screenshot_url:newScreenshotPath,
+      followed_rules:$('tradeRules').value,
+      emotion:$('tradeEmotion').value,
+      notes:$('tradeNotes').value.trim(),
+      lesson:$('tradeLesson').value.trim()
+    };
+
+    let result;
+    if(editingTradeId) {
+      result=await client.from('trades').update(payload)
+        .eq('id',editingTradeId).eq('user_id',currentUser.id)
+        .eq('account_id',account.id);
+    } else {
+      result=await client.from('trades').insert(payload);
+    }
+    if(result.error) throw result.error;
+
+    if(uploadedNewPath && currentScreenshotPath) {
+      const {error:removeError}=await client.storage.from(SCREENSHOT_BUCKET).remove([currentScreenshotPath]);
+      if(removeError) console.warn('Old screenshot cleanup failed:',removeError.message);
+    }
+    tradeMessage(editingTradeId ? 'Trade updated successfully.' : 'Trade saved successfully.', 'success');
+    resetTradeForm();
+    await loadTrades();
+  } catch(error) {
+    if(uploadedNewPath) await client.storage.from(SCREENSHOT_BUCKET).remove([uploadedNewPath]);
+    tradeMessage('Could not save trade: '+error.message, 'error');
+  } finally {
+    button.disabled=false;
+  }
+});
+
+$('cancelTradeEdit').addEventListener('click', () => {
+  resetTradeForm();
+  tradeMessage('Trade editing cancelled.');
+});
+
+$('refreshTrades').addEventListener('click', () => {
+  loadTrades().then(()=>tradeMessage('Trade history refreshed.','success'))
+    .catch(error=>tradeMessage('Refresh failed: '+error.message,'error'));
+});
+
+$('tradeHistory').addEventListener('click', async event => {
+  const button=event.target.closest('button[data-trade-action]');
+  if(!button) return;
+  const trade=trades.find(t=>t.id===button.dataset.id);
+  if(!trade || trade.user_id!==currentUser.id || trade.account_id!==selectedAccountId) return;
+  const action=button.dataset.tradeAction;
+  if(action==='edit') { editTrade(trade.id); return; }
+  if(action==='screenshot') {
+    try { await openTradeScreenshot(trade.screenshot_url); }
+    catch(error) { tradeMessage('Could not open screenshot: '+error.message,'error'); }
+    return;
+  }
+  if(action==='delete' && confirm('Delete this trade journal entry? This cannot be undone.')) {
+    button.disabled=true;
+    try {
+      const {error}=await client.from('trades').delete()
+        .eq('id',trade.id).eq('user_id',currentUser.id).eq('account_id',selectedAccountId);
+      if(error) throw error;
+      if(trade.screenshot_url) {
+        const {error:storageError}=await client.storage.from(SCREENSHOT_BUCKET).remove([trade.screenshot_url]);
+        if(storageError) console.warn('Screenshot cleanup failed:',storageError.message);
+      }
+      tradeMessage('Trade deleted.','success');
+      await loadTrades();
+    } catch(error) {
+      tradeMessage('Could not delete trade: '+error.message,'error');
+      button.disabled=false;
+    }
+  }
+});
+
+window.addEventListener('resize', () => {
+  if(!$('dashboardView').hidden) renderDashboardPerformance();
+});
+
 // ==========================================
 // START APPLICATION
 // ==========================================
@@ -1137,6 +1771,8 @@ async function startApp() {
     message('Loading your trading accounts...');
 
     await loadAccounts();
+    await loadTrades();
+    renderDashboardPerformance();
 
     message(
       accounts.length
@@ -1200,6 +1836,9 @@ $('logout').addEventListener('click', async () => {
   isAdmin = false;
   accounts = [];
   selectedAccountId = null;
+  trades = [];
+  editingTradeId = null;
+  currentScreenshotPath = '';
 
   showLogin('You have signed out successfully.');
 
@@ -1220,6 +1859,7 @@ client.auth.onAuthStateChange(event => {
 // INITIALIZE APPLICATION
 // ==========================================
 
+$('tradeDate').value = new Date().toLocaleDateString('en-CA');
 startApp();
 
 </script>
