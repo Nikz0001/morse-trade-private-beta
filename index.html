@@ -170,6 +170,13 @@ footer{text-align:center;color:#637187;font-size:10px;letter-spacing:1.5px;paddi
 <div class="dashboard-grid">
 <div class="glass dashboard-panel"><h3>Daily Profit & Loss</h3><div class="chart-container"><canvas id="dailyPLChart"></canvas></div></div>
 <div class="glass dashboard-panel"><h3>Cumulative Performance</h3><div class="chart-container"><canvas id="cumulativePLChart"></canvas></div></div>
+</div> 
+  <div class="glass dashboard-panel">
+    <h3>Win & Loss Distribution</h3>
+    <div class="chart-container">
+        <canvas id="winLossChart"></canvas>
+    </div>
+    <div id="winLossLegend" class="field-hint"></div>
 </div>
 <div class="glass dashboard-panel">
 <h3>Overall Account Performance</h3>
@@ -681,6 +688,29 @@ tradeMessage('Trade deleted.','success');await loadTrades();
 /* DASHBOARD CALCULATIONS */
 
 function summarize(list){
+    const net = list.reduce((s,t)=>s+Number(t.actual_pl||0),0);
+    const wins = list.filter(t=>Number(t.actual_pl)>0.01).length;
+
+    const gp = list
+        .filter(t=>Number(t.actual_pl)>0)
+        .reduce((s,t)=>s+Number(t.actual_pl),0);
+
+    const gl = Math.abs(list
+        .filter(t=>Number(t.actual_pl)<0)
+        .reduce((s,t)=>s+Number(t.actual_pl),0));
+
+    const rs = list
+        .filter(t=>t.actual_r!==null && t.actual_r!==undefined)
+        .map(t=>Number(t.actual_r));
+
+    return {
+        net,
+        count:list.length,
+        winRate:list.length?wins/list.length*100:null,
+        pf:gl>0?gp/gl:null,
+        avgR:rs.length?rs.reduce((s,v)=>s+v,0)/rs.length:null
+    };
+}
 const net=list.reduce((s,t)=>s+Number(t.actual_pl||0),0);
 const wins=list.filter(t=>Number(t.actual_pl)>0.01).length;
 const gp=list.filter(t=>Number(t.actual_pl)>0).reduce((s,t)=>s+Number(t.actual_pl),0);
@@ -700,7 +730,7 @@ $('dashBalance').textContent=money(a?Number(a.starting_balance)+s.net:0);
 $('dashNetPL').textContent=money(s.net);
 $('dashWinRate').textContent=s.winRate===null?'—':s.winRate.toFixed(1)+'%';
 $('dashTrades').textContent=s.count;
-$('dashProfitFactor').textContent=s.pf===Infinity?'∞':s.pf===null?'—':s.pf.toFixed(2);
+$('dashProfitFactor').textContent=s.pf===null?'N/A':s.pf.toFixed(2);
 $('dashAverageR').textContent=s.avgR===null?'—':s.avgR.toFixed(2)+'R';
 
 const daily={};
@@ -713,7 +743,7 @@ $('dashWorstDay').textContent=worst?`${worst[0]} · ${money(worst[1])}`:'—';
 
 $('overallNetPL').textContent=money(o.net);$('overallTrades').textContent=o.count;
 $('overallWinRate').textContent=o.winRate===null?'—':o.winRate.toFixed(1)+'%';
-$('overallProfitFactor').textContent=o.pf===Infinity?'∞':o.pf===null?'—':o.pf.toFixed(2);
+$('overallProfitFactor').textContent=o.pf===null?'N/A':o.pf.toFixed(2);
 
 $('accountComparison').innerHTML=owned.length?owned.map(ac=>{
 const z=summarize(mine.filter(t=>t.account_id===ac.id));
@@ -723,7 +753,239 @@ return `<div class="comparison-row"><div><strong>${escapeHTML(ac.account_name)}<
 drawPLCharts(selected);
 }
 
+
 function drawPLCharts(list){
+
+    function setupCanvas(id){
+        const c=$(id);
+        if(!c)return null;
+
+        const rect=c.getBoundingClientRect();
+        const w=Math.max(260,rect.width||500);
+        const h=260;
+        const dpr=window.devicePixelRatio||1;
+
+        c.width=w*dpr;
+        c.height=h*dpr;
+
+        const ctx=c.getContext('2d');
+        ctx.setTransform(dpr,0,0,dpr,0,0);
+        ctx.clearRect(0,0,w,h);
+
+        return {ctx,w,h};
+    }
+
+    const sorted=[...list].sort((a,b)=>
+        a.trade_date.localeCompare(b.trade_date)
+    );
+
+    const dailyMap={};
+
+    sorted.forEach(t=>{
+        dailyMap[t.trade_date]=
+            (dailyMap[t.trade_date]||0)+Number(t.actual_pl||0);
+    });
+
+    const dates=Object.keys(dailyMap);
+    const dailyValues=dates.map(d=>dailyMap[d]);
+
+    // DAILY PROFIT AND LOSS BAR CHART
+
+    {
+        const chart=setupCanvas('dailyPLChart');
+
+        if(chart){
+            const {ctx,w,h}=chart;
+            const p=38;
+
+            if(!dailyValues.length){
+                ctx.fillStyle='#8B9AAF';
+                ctx.textAlign='center';
+                ctx.font='12px Arial';
+                ctx.fillText('No closed trades recorded yet',w/2,h/2);
+            }else{
+                const min=Math.min(0,...dailyValues);
+                const max=Math.max(0,...dailyValues);
+                const range=max-min||1;
+                const y=v=>h-p-(v-min)/range*(h-2*p);
+                const zero=y(0);
+
+                ctx.strokeStyle='rgba(255,255,255,.18)';
+                ctx.beginPath();
+                ctx.moveTo(p,zero);
+                ctx.lineTo(w-p,zero);
+                ctx.stroke();
+
+                const slot=(w-2*p)/dailyValues.length;
+                const barWidth=Math.min(45,slot*.55);
+
+                dailyValues.forEach((v,i)=>{
+                    const x=p+i*slot+(slot-barWidth)/2;
+                    const end=y(v);
+
+                    ctx.fillStyle=v>=0?'#65C99A':'#E27676';
+                    ctx.fillRect(
+                        x,
+                        Math.min(zero,end),
+                        barWidth,
+                        Math.max(2,Math.abs(zero-end))
+                    );
+
+                    ctx.fillStyle='#F3F5F8';
+                    ctx.font='10px Arial';
+                    ctx.textAlign='center';
+                    ctx.fillText(
+                        money(v),
+                        x+barWidth/2,
+                        v>=0?Math.max(12,end-7):Math.min(h-12,end+15)
+                    );
+
+                    ctx.fillStyle='#8B9AAF';
+                    ctx.fillText(
+                        dates[i].slice(5),
+                        x+barWidth/2,
+                        h-10
+                    );
+                });
+            }
+        }
+    }
+
+    // CUMULATIVE PERFORMANCE LINE CHART
+
+    {
+        const chart=setupCanvas('cumulativePLChart');
+
+        if(chart){
+            const {ctx,w,h}=chart;
+            const p=38;
+
+            if(!dailyValues.length){
+                ctx.fillStyle='#8B9AAF';
+                ctx.textAlign='center';
+                ctx.font='12px Arial';
+                ctx.fillText('No closed trades recorded yet',w/2,h/2);
+            }else{
+                let running=0;
+                const cumulative=dailyValues.map(v=>running+=v);
+
+                const min=Math.min(0,...cumulative);
+                const max=Math.max(0,...cumulative);
+                const range=max-min||1;
+
+                const y=v=>h-p-(v-min)/range*(h-2*p);
+                const x=i=>p+(cumulative.length===1?0:
+                    i*(w-2*p)/(cumulative.length-1));
+
+                ctx.strokeStyle='rgba(255,255,255,.18)';
+                ctx.beginPath();
+                ctx.moveTo(p,y(0));
+                ctx.lineTo(w-p,y(0));
+                ctx.stroke();
+
+                ctx.strokeStyle='#C8AA70';
+                ctx.lineWidth=2;
+                ctx.beginPath();
+
+                cumulative.forEach((v,i)=>{
+                    if(i===0)ctx.moveTo(x(i),y(v));
+                    else ctx.lineTo(x(i),y(v));
+                });
+
+                ctx.stroke();
+
+                cumulative.forEach((v,i)=>{
+                    ctx.fillStyle=v>=0?'#65C99A':'#E27676';
+                    ctx.beginPath();
+                    ctx.arc(x(i),y(v),5,0,Math.PI*2);
+                    ctx.fill();
+
+                    ctx.fillStyle='#F3F5F8';
+                    ctx.font='10px Arial';
+                    ctx.textAlign='center';
+                    ctx.fillText(money(v),x(i),Math.max(12,y(v)-12));
+
+                    ctx.fillStyle='#8B9AAF';
+                    ctx.fillText(dates[i].slice(5),x(i),h-10);
+                });
+            }
+        }
+    }
+
+    // WIN / LOSS PIE CHART
+
+    {
+        const chart=setupCanvas('winLossChart');
+
+        if(chart){
+            const {ctx,w,h}=chart;
+
+            const wins=list.filter(t=>Number(t.actual_pl)>0.01).length;
+            const losses=list.filter(t=>Number(t.actual_pl)<-0.01).length;
+            const breakeven=list.length-wins-losses;
+            const total=wins+losses;
+
+            const cx=w/2;
+            const cy=h/2;
+            const radius=83;
+
+            if(total===0){
+                ctx.fillStyle='#8B9AAF';
+                ctx.font='12px Arial';
+                ctx.textAlign='center';
+                ctx.fillText('No wins or losses yet',cx,cy);
+            }else{
+                const segments=[
+                    {value:wins,color:'#65C99A'},
+                    {value:losses,color:'#E27676'}
+                ];
+
+                let start=-Math.PI/2;
+
+                segments.forEach(segment=>{
+                    if(!segment.value)return;
+
+                    const angle=segment.value/total*Math.PI*2;
+
+                    ctx.beginPath();
+                    ctx.moveTo(cx,cy);
+                    ctx.arc(cx,cy,radius,start,start+angle);
+                    ctx.closePath();
+                    ctx.fillStyle=segment.color;
+                    ctx.fill();
+
+                    start+=angle;
+                });
+
+                ctx.beginPath();
+                ctx.arc(cx,cy,49,0,Math.PI*2);
+                ctx.fillStyle='#101820';
+                ctx.fill();
+
+                ctx.fillStyle='#F3F5F8';
+                ctx.font='bold 23px Arial';
+                ctx.textAlign='center';
+                ctx.fillText(
+                    (wins/total*100).toFixed(0)+'%',
+                    cx,cy+5
+                );
+
+                ctx.font='10px Arial';
+                ctx.fillStyle='#8B9AAF';
+                ctx.fillText('WIN RATE',cx,cy+21);
+            }
+
+            $('winLossLegend').innerHTML=`
+                <span style="color:#65C99A">● Wins: ${wins}</span>
+                &nbsp;&nbsp;
+                <span style="color:#E27676">● Losses: ${losses}</span>
+                &nbsp;&nbsp;
+                <span style="color:#C8AA70">● Breakeven: ${breakeven}</span>
+            `;
+        }
+    }
+}
+
 const draw=(id,vals)=>{
 const c=$(id);if(!c)return;
 const r=c.getBoundingClientRect(),w=Math.max(260,r.width||500),h=260,dpr=window.devicePixelRatio||1;
