@@ -5,84 +5,40 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#060A11">
-<title>MORSE TRADE — Account Manager</title>
+<title>MORSE TRADE — Private Beta</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-:root {
-  --bg:#060A11;
-  --gold:#C8AA70;
-  --text:#F3F5F8;
-  --muted:#8B9AAF;
-  --glass:rgba(255,255,255,.055);
-  --border:rgba(255,255,255,.12);
-  --green:#65C99A;
-  --red:#E27676;
-}
+:root{--bg:#060A11;--gold:#C8AA70;--text:#F3F5F8;--muted:#8B9AAF;--border:rgba(255,255,255,.12);--green:#65C99A;--red:#E27676}
 *{box-sizing:border-box}
-body{
-  margin:0;min-height:100vh;color:var(--text);
-  font-family:Inter,Arial,sans-serif;
-  background:
-    radial-gradient(ellipse at 10% 10%,rgba(39,68,103,.3),transparent 40%),
-    radial-gradient(ellipse at 90% 90%,rgba(200,170,112,.09),transparent 40%),
-    var(--bg);
-}
-button,input,select{font:inherit}
+body{margin:0;min-height:100vh;color:var(--text);font-family:Inter,Arial,sans-serif;background:radial-gradient(ellipse at 10% 10%,rgba(39,68,103,.3),transparent 40%),radial-gradient(ellipse at 90% 90%,rgba(200,170,112,.09),transparent 40%),var(--bg)}
+button,input,select,textarea{font:inherit}
 button{cursor:pointer}
 [hidden]{display:none!important}
-.app{max-width:1250px;margin:auto;padding:24px}
-.glass{
-  background:linear-gradient(145deg,rgba(255,255,255,.085),rgba(255,255,255,.025));
-  border:1px solid var(--border);
-  border-top-color:rgba(200,170,112,.3);
-  border-radius:18px;
-  backdrop-filter:blur(22px);
-  -webkit-backdrop-filter:blur(22px);
-  box-shadow:0 18px 55px rgba(0,0,0,.23),inset 0 1px rgba(255,255,255,.05);
-}
-header{
-  display:flex;justify-content:space-between;align-items:center;
-  gap:16px;padding:18px 22px;margin-bottom:25px;
-}
+.app{max-width:1400px;margin:auto;padding:24px}
+.glass{background:linear-gradient(145deg,rgba(255,255,255,.085),rgba(255,255,255,.025));border:1px solid var(--border);border-top-color:rgba(200,170,112,.3);border-radius:18px;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:0 18px 55px rgba(0,0,0,.23),inset 0 1px rgba(255,255,255,.05)}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 22px;margin-bottom:25px}
 .brand{display:flex;align-items:center;gap:13px}
-.logo{
-  width:43px;height:43px;display:grid;place-items:center;
-  border:1px solid rgba(200,170,112,.4);
-  border-radius:13px;color:var(--gold);
-  background:rgba(200,170,112,.08);
-  font-size:21px;font-weight:800;
-}
+.logo{width:43px;height:43px;display:grid;place-items:center;border:1px solid rgba(200,170,112,.4);border-radius:13px;color:var(--gold);background:rgba(200,170,112,.08);font-size:21px;font-weight:800}
 .brand h1{font-size:17px;letter-spacing:3px;margin:0}
 .brand small{display:block;color:var(--muted);font-size:10px;margin-top:5px;letter-spacing:1px}
 .header-actions{display:flex;align-items:center;gap:12px}
 .user-email{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
-button{
-  border:1px solid var(--border);border-radius:10px;
-  padding:11px 16px;color:var(--text);
-  background:rgba(255,255,255,.07);
-  transition:.2s;
-}
+button{border:1px solid var(--border);border-radius:10px;padding:11px 16px;color:var(--text);background:rgba(255,255,255,.07);transition:.2s}
 button:hover:not(:disabled){transform:translateY(-2px);border-color:var(--gold)}
 button:disabled{opacity:.5;cursor:wait}
-.primary{
-  background:linear-gradient(135deg,#D7BB85,#B89456);
-  color:#101820;border:0;font-weight:750;
-}
+.primary{background:linear-gradient(135deg,#D7BB85,#B89456);color:#101820;border:0;font-weight:750}
 .danger{color:#F19B9B;border-color:rgba(226,118,118,.25)}
+.small-btn{font-size:11px;padding:8px 10px}
 .page-title{margin:28px 0 20px}
 .eyebrow{color:var(--gold);font-size:10px;letter-spacing:2.5px;font-weight:700}
 h2{font-size:25px;margin:9px 0}
 .subtitle{color:var(--muted);font-size:13px;line-height:1.6}
 .layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(290px,1fr);gap:20px}
 .panel{padding:23px;min-width:0}
-.panel h3{font-size:15px;margin:0 0 18px}
+.panel h3,.dashboard-panel h3,.trade-form-panel h3{font-size:15px;margin:0 0 18px}
 .account-list{display:grid;gap:12px}
-.account{
-  padding:17px;border:1px solid var(--border);
-  border-radius:13px;background:rgba(0,0,0,.17);
-  display:flex;justify-content:space-between;align-items:center;gap:12px;
-}
+.account{padding:17px;border:1px solid var(--border);border-radius:13px;background:rgba(0,0,0,.17);display:flex;justify-content:space-between;align-items:center;gap:12px}
 .account.selected{border-color:rgba(200,170,112,.65);background:rgba(200,170,112,.07)}
 .account-name{font-weight:700;font-size:14px}
 .account-meta{color:var(--muted);font-size:11px;margin-top:7px}
@@ -90,28 +46,19 @@ h2{font-size:25px;margin:9px 0}
 .status{font-size:10px;color:var(--green);margin-top:7px}
 .status.inactive{color:var(--red)}
 .account-actions{display:flex;flex-direction:column;gap:7px}
-.small-btn{font-size:11px;padding:8px 10px}
 form{display:grid;gap:14px}
 label{display:block;color:var(--muted);font-size:11px;margin-bottom:7px}
-input,select{
-  width:100%;padding:12px 13px;border-radius:10px;
-  color:var(--text);background:rgba(0,0,0,.25);
-  border:1px solid var(--border);outline:none;
-}
-input:focus,select:focus{border-color:var(--gold)}
+input,select,textarea{width:100%;padding:12px 13px;border-radius:10px;color:var(--text);background:rgba(0,0,0,.25);border:1px solid var(--border);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
 select option{background:#101E33;color:white}
+textarea{resize:vertical;font:inherit}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .form-actions{display:flex;gap:9px}
 .form-actions button{flex:1}
-.notice{
-  padding:13px;border-radius:10px;
-  background:rgba(200,170,112,.07);
-  border:1px solid rgba(200,170,112,.18);
-  color:var(--muted);font-size:11px;line-height:1.6;
-}
+.notice{padding:13px;border-radius:10px;background:rgba(200,170,112,.07);border:1px solid rgba(200,170,112,.18);color:var(--muted);font-size:11px;line-height:1.6}
 #message{margin:16px 0;color:var(--muted);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
-#message.error{color:#F19B9B}
-#message.success{color:var(--green)}
+#message.error,.trade-message.error{color:#F19B9B}
+#message.success,.trade-message.success{color:var(--green)}
 .empty{padding:28px;text-align:center;color:var(--muted);font-size:13px;line-height:1.7}
 .selected-card{padding:22px;margin-bottom:20px}
 .selected-card .balance{font-size:28px;color:var(--gold)}
@@ -121,479 +68,2094 @@ footer{text-align:center;color:#637187;font-size:10px;letter-spacing:1.5px;paddi
 .login-card{width:min(430px,100%);padding:40px;text-align:center}
 .login-card h1{letter-spacing:5px;font-size:28px}
 #login{width:100%;margin-top:22px}
+.main-nav{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px}
+.nav-btn{padding:11px 18px;color:var(--muted);background:rgba(255,255,255,.04)}
+.nav-btn.active{color:var(--gold);border-color:rgba(200,170,112,.55);background:rgba(200,170,112,.09)}
+.dashboard-section,.trade-section{display:grid;gap:20px}
+.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.stat-card{padding:20px;min-width:0}
+.stat-label{color:var(--muted);font-size:11px;margin-bottom:12px}
+.stat-value{font-size:23px;font-weight:750;overflow-wrap:anywhere}
+.positive{color:var(--green)}
+.negative{color:var(--red)}
+.dashboard-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:20px}
+.dashboard-panel{padding:22px;min-width:0}
+.chart-container{width:100%;min-height:260px;position:relative}
+.chart-container canvas{width:100%;height:260px}
+.account-comparison{display:grid;gap:12px}
+.comparison-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px;border:1px solid var(--border);border-radius:12px;background:rgba(0,0,0,.16)}
+.empty-dashboard{padding:35px 15px;text-align:center;color:var(--muted);font-size:12px;line-height:1.7}
+.trade-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,1fr);gap:20px}
+.trade-form-panel,.trade-history-panel{padding:22px;min-width:0}
+.trade-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.trade-form-grid .full{grid-column:1/-1}
+.field-hint{font-size:10px;color:var(--muted);margin-top:6px;line-height:1.5}
+.readonly-field{opacity:.85}
+.trade-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.trade-table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px}
+.trade-table{width:100%;border-collapse:collapse;min-width:850px;font-size:11px}
+.trade-table th,.trade-table td{padding:12px 11px;text-align:left;border-bottom:1px solid rgba(255,255,255,.08);white-space:nowrap}
+.trade-table th{color:var(--muted);font-weight:600;background:rgba(0,0,0,.18)}
+.trade-table tr:last-child td{border-bottom:0}
+.trade-actions{display:flex;gap:6px}
+.trade-actions button{padding:7px 9px;font-size:10px}
+.outcome-win{color:var(--green)}
+.outcome-loss{color:var(--red)}
+.outcome-breakeven{color:var(--gold)}
+.trade-message{font-size:12px;color:var(--muted);line-height:1.6;min-height:18px}
+.trade-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.trade-summary .stat-card{padding:15px}
+.trade-summary .stat-value{font-size:18px}
+.trade-file{padding:10px;border:1px dashed var(--border)}
+.admin-tools{display:grid;gap:18px}
+.admin-toolbar{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+.admin-toolbar>div{flex:1;min-width:220px}
+.admin-detail{padding:16px;border:1px solid var(--border);border-radius:12px;background:rgba(0,0,0,.15)}
+.admin-detail h4{margin:0 0 8px}
+.admin-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.admin-stat{padding:14px;border:1px solid var(--border);border-radius:10px}
+.admin-stat strong{display:block;font-size:18px;margin-top:6px}
+.admin-note{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);font-size:12px;line-height:1.6}
+.admin-actions{display:flex;gap:8px;flex-wrap:wrap}
+.admin-table{min-width:950px}
+.sync-status{font-size:10px;color:var(--muted);white-space:nowrap}
+.sync-status.connected{color:var(--green)}
+.sync-status.disconnected{color:var(--red)}
+@media(max-width:900px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-grid,.trade-layout{grid-template-columns:1fr}.admin-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:800px){.layout{grid-template-columns:1fr}}
-@media(max-width:540px){
-  .app{padding:13px}
-  header{padding:14px;align-items:flex-start}
-  .user-email{display:none}
-  .brand h1{font-size:14px}
-  .panel{padding:17px}
-  .form-row{grid-template-columns:1fr}
-  .account{align-items:flex-start}
-  .account-actions{flex-shrink:0}
-  .login-card{padding:28px 20px}
-}
+@media(max-width:540px){.app{padding:13px}header{padding:14px;align-items:flex-start}.user-email{display:none}.brand h1{font-size:14px}.panel{padding:17px}.form-row,.trade-form-grid{grid-template-columns:1fr}.trade-form-grid .full{grid-column:auto}.account{align-items:flex-start}.account-actions{flex-shrink:0}.login-card{padding:28px 20px}.trade-summary{grid-template-columns:1fr 1fr}.admin-grid{grid-template-columns:1fr}.main-nav{display:grid;grid-template-columns:1fr 1fr}.nav-btn{padding:10px;font-size:12px}.dashboard-panel,.trade-form-panel,.trade-history-panel{padding:16px}.stat-card{padding:15px}.stat-value{font-size:19px}}
 </style>
 </head>
 
 <body>
-
 <div id="loginScreen" class="login-wrap">
-  <section class="glass login-card">
-    <div class="logo" style="margin:0 auto 22px">M</div>
-    <p class="eyebrow">PRECISION · DISCIPLINE · CONSISTENCY</p>
-    <h1>MORSE TRADE</h1>
-    <p class="subtitle">Private Beta Trading Journal</p>
-    <p id="loginStatus" class="subtitle">Checking secure connection...</p>
-    <button id="login" class="primary" hidden>Continue with Google</button>
-  </section>
+<section class="glass login-card">
+<div class="logo" style="margin:0 auto 22px">M</div>
+<p class="eyebrow">PRECISION · DISCIPLINE · CONSISTENCY</p>
+<h1>MORSE TRADE</h1>
+<p class="subtitle">Private Beta Trading Journal</p>
+<p id="loginStatus" class="subtitle">Checking secure connection...</p>
+<button id="login" class="primary" hidden>Continue with Google</button>
+</section>
 </div>
 
 <div id="appScreen" hidden>
-  <div class="app">
-    <header class="glass">
-      <div class="brand">
-        <div class="logo">M</div>
-        <div>
-          <h1>MORSE TRADE</h1>
-          <small>PRIVATE BETA</small>
-        </div>
-      </div>
-      <div class="header-actions">
-        <span id="userEmail" class="user-email"></span>
-        <button id="logout">Sign out</button>
-      </div>
-    </header>
+<div class="app">
+<header class="glass">
+<div class="brand"><div class="logo">M</div><div><h1>MORSE TRADE</h1><small>PRIVATE BETA</small></div></div>
+<div class="header-actions">
+<span id="syncStatus" class="sync-status">Connecting…</span>
+<span id="userEmail" class="user-email"></span>
+<button id="logout">Sign out</button>
+</div>
+</header>
 
-    <div class="page-title">
-      <p class="eyebrow">TRADING WORKSPACE</p>
-      <h2>Account Manager</h2>
-      <p class="subtitle">Manage your trading accounts and select the account you want to work with.</p>
-    </div>
+<nav class="main-nav">
+<button class="nav-btn active" id="dashboardNav" type="button">Dashboard</button>
+<button class="nav-btn" id="accountManagerNav" type="button">Account Manager</button>
+<button class="nav-btn" id="tradeJournalNav" type="button">Trade Journal</button>
+<button class="nav-btn" id="adminReviewNav" type="button" hidden>Admin Review</button>
+</nav>
 
-    <section class="glass selected-card">
-      <p class="eyebrow">CURRENTLY SELECTED ACCOUNT</p>
-      <div id="selectedName" class="account-name">No account selected</div>
-      <div id="selectedBalance" class="balance">$0.00</div>
-      <div id="selectedMeta" class="account-meta">Create your first trading account to get started.</div>
-    </section>
+<section id="dashboardView" class="dashboard-section">
+<div class="page-title">
+<p class="eyebrow">PERFORMANCE OVERVIEW</p>
+<h2>Trading Dashboard</h2>
+<p class="subtitle">Track your trading performance and account progress.</p>
+</div>
+<div class="notice">Dashboard figures are calculated from journal entries and account starting balances. They do not represent a live broker balance.</div>
 
-    <div class="layout">
-      <section class="glass panel">
-        <h3>Your Trading Accounts</h3>
-        <div id="accountList" class="account-list">
-          <div class="empty">Loading accounts...</div>
-        </div>
-      </section>
+<div class="dashboard-panel glass">
+<h3>Selected Account Performance</h3>
+<div class="stats-grid">
+<div class="glass stat-card"><div class="stat-label">Journal Balance</div><div class="stat-value" id="dashBalance">$0.00</div></div>
+<div class="glass stat-card"><div class="stat-label">Net P/L</div><div class="stat-value" id="dashNetPL">$0.00</div></div>
+<div class="glass stat-card"><div class="stat-label">Win Rate</div><div class="stat-value" id="dashWinRate">—</div></div>
+<div class="glass stat-card"><div class="stat-label">Total Trades</div><div class="stat-value" id="dashTrades">0</div></div>
+<div class="glass stat-card"><div class="stat-label">Profit Factor</div><div class="stat-value" id="dashProfitFactor">—</div></div>
+<div class="glass stat-card"><div class="stat-label">Average Actual R</div><div class="stat-value" id="dashAverageR">—</div></div>
+<div class="glass stat-card"><div class="stat-label">Best Trading Day</div><div class="stat-value" id="dashBestDay">—</div></div>
+<div class="glass stat-card"><div class="stat-label">Worst Trading Day</div><div class="stat-value" id="dashWorstDay">—</div></div>
+</div>
+</div>
 
-      <section class="glass panel">
-        <h3 id="formTitle">Create Trading Account</h3>
+<div class="dashboard-grid">
+<div class="glass dashboard-panel"><h3>Daily Profit & Loss</h3><div class="chart-container"><canvas id="dailyPLChart"></canvas></div></div>
+<div class="glass dashboard-panel"><h3>Cumulative Performance</h3><div class="chart-container"><canvas id="cumulativePLChart"></canvas></div></div>
+</div>
 
-        <form id="accountForm">
-          <div>
-            <label for="accountName">Account name</label>
-            <input id="accountName" maxlength="80" placeholder="Example: The5ers 5K" required>
-          </div>
+<div class="glass dashboard-panel">
+<h3>Win & Loss Distribution</h3>
+<div class="chart-container"><canvas id="winLossChart"></canvas></div>
+<div id="winLossLegend" class="field-hint"></div>
+</div>
 
-          <div>
-            <label for="accountType">Account type</label>
-            <select id="accountType" required>
-              <option value="personal">Personal</option>
-              <option value="demo">Demo</option>
-              <option value="evaluation">Evaluation</option>
-              <option value="funded">Funded</option>
-            </select>
-          </div>
+<div class="glass dashboard-panel">
+<h3>Overall Account Performance</h3>
+<div class="stats-grid">
+<div class="glass stat-card"><div class="stat-label">Combined Net P/L</div><div class="stat-value" id="overallNetPL">$0.00</div></div>
+<div class="glass stat-card"><div class="stat-label">Total Closed Trades</div><div class="stat-value" id="overallTrades">0</div></div>
+<div class="glass stat-card"><div class="stat-label">Overall Win Rate</div><div class="stat-value" id="overallWinRate">—</div></div>
+<div class="glass stat-card"><div class="stat-label">Overall Profit Factor</div><div class="stat-value" id="overallProfitFactor">—</div></div>
+</div>
+<h3 style="margin-top:25px">Account Comparison</h3>
+<div id="accountComparison" class="account-comparison"><div class="empty-dashboard">Dashboard data will appear here.</div></div>
+</div>
+</section>
 
-          <div>
-            <label for="startingBalance">Starting balance (USD)</label>
-            <input id="startingBalance" type="number" min="0.01" step="0.01" placeholder="Enter your account balance" required>
-          </div>
+<section id="tradeJournalView" class="trade-section" style="display:none">
+<div class="page-title">
+<p class="eyebrow">EXECUTION & DISCIPLINE</p>
+<h2>Trade Journal</h2>
+<p class="subtitle">Record closed XAUUSD trades, review execution and track your process.</p>
+</div>
+<div class="notice" id="tradeAccountNotice">Trades are saved to your selected active account. Journal records do not change your broker balance.</div>
 
-          <div>
-            <label for="contractSize">XAUUSD contract size</label>
-            <input id="contractSize" type="number" min="0.0001" step="0.0001" value="100" required>
-          </div>
+<div class="trade-summary">
+<div class="glass stat-card"><div class="stat-label">Selected Account</div><div class="stat-value" id="tradeSelectedAccount" style="font-size:15px">—</div></div>
+<div class="glass stat-card"><div class="stat-label">Journal Balance</div><div class="stat-value" id="tradeJournalBalance">$0.00</div></div>
+<div class="glass stat-card"><div class="stat-label">Recorded Trades</div><div class="stat-value" id="tradeCount">0</div></div>
+</div>
 
-          <div class="notice">
-            Currency is fixed to USD for this beta. Your starting balance is entered manually and will not be automatically assigned.
-          </div>
+<div class="trade-layout">
+<section class="glass trade-form-panel">
+<h3 id="tradeFormTitle">Record Closed Trade</h3>
+<form id="tradeForm">
+<div class="trade-form-grid">
+<div><label for="tradeDate">Trade date</label><input id="tradeDate" type="date" required></div>
+<div><label for="tradeSession">Trading session</label><select id="tradeSession"><option>Asia</option><option>London</option><option>New York</option><option>Other</option></select></div>
+<div><label for="tradeSetup">Setup / strategy</label><input id="tradeSetup" maxlength="120" placeholder="e.g. Liquidity sweep + FVG"></div>
+<div><label for="tradeDirection">Direction</label><select id="tradeDirection" required><option value="BUY">BUY</option><option value="SELL">SELL</option></select></div>
+<div><label for="tradeEntry">Entry price</label><input id="tradeEntry" type="number" step="0.00001" min="0.00001" required></div>
+<div><label for="tradeStop">Stop loss</label><input id="tradeStop" type="number" step="0.00001" min="0.00001" required></div>
+<div><label for="tradeTarget">Take profit</label><input id="tradeTarget" type="number" step="0.00001" min="0.00001" required></div>
+<div><label for="tradeExit">Exit price</label><input id="tradeExit" type="number" step="0.00001" min="0.00001" required></div>
+<div><label for="tradeBalanceBefore">Balance before trade (USD)</label><input id="tradeBalanceBefore" type="number" min="0.01" step="0.01" required><div class="field-hint">Automatically prefilled from journal balance.</div></div>
+<div><label for="tradeRiskPercent">Risk (%)</label><input id="tradeRiskPercent" type="number" min="0.01" max="100" step="0.01" inputmode="decimal" required></div>
+<div><label for="tradeRiskAmount">Risk amount (USD)</label><input id="tradeRiskAmount" class="readonly-field" type="number" step="0.01" readonly></div>
+<div><label for="tradeLotSize">Automatically calculated lot size</label><input id="tradeLotSize" class="readonly-field" type="number" min="0.01" step="0.01" readonly required><div class="field-hint">Calculated from risk amount, entry, stop loss and account contract size. Rounded down to 0.01 lots.</div></div>
+<div><label for="tradeActualPL">Actual P/L (USD)</label><input id="tradeActualPL" type="number" step="0.01" readonly class="readonly-field"><div class="field-hint">Gross P/L. Excludes fees, swaps and slippage.</div></div>
+<div><label for="tradeOutcome">Outcome</label><select id="tradeOutcome" required><option>Win</option><option>Loss</option><option>Breakeven</option></select></div>
+<div><label for="tradeActualR">Actual R</label><input id="tradeActualR" class="readonly-field" type="number" step="0.01" readonly></div>
+<div><label for="tradeRules">Followed trading rules?</label><select id="tradeRules"><option>Yes</option><option>No</option><option>Partially</option></select></div>
+<div><label for="tradeEmotion">Emotion</label><select id="tradeEmotion"><option value="">Select emotion</option><option>Calm</option><option>Confident</option><option>Fearful</option><option>Greedy</option><option>FOMO</option><option>Frustrated</option><option>Revenge trading</option><option>Impatient</option></select></div>
+<div class="full"><label for="tradeScreenshot">Trade screenshot (JPG, PNG or WEBP; max 5 MB)</label><input id="tradeScreenshot" class="trade-file" type="file" accept="image/jpeg,image/png,image/webp"><div class="field-hint" id="existingScreenshot"></div></div>
+<div class="full"><label for="tradeNotes">Trade notes</label><textarea id="tradeNotes" rows="3" maxlength="3000" placeholder="What happened during this trade?"></textarea></div>
+<div class="full"><label for="tradeLesson">Lesson learned</label><textarea id="tradeLesson" rows="3" maxlength="3000" placeholder="What will you repeat or improve next time?"></textarea></div>
+</div>
+<div class="form-actions">
+<button type="submit" id="saveTrade" class="primary">Save Trade</button>
+<button type="button" id="cancelTradeEdit" hidden>Cancel Edit</button>
+</div>
+<div id="tradeMessage" class="trade-message" aria-live="polite"></div>
+</form>
+</section>
 
-          <div class="form-actions">
-            <button type="submit" id="saveAccount" class="primary">Create Account</button>
-            <button type="button" id="cancelEdit" hidden>Cancel</button>
-          </div>
-        </form>
+<section class="glass trade-history-panel">
+<div class="trade-toolbar">
+<div><h3 style="margin:0 0 5px">Trade History</h3><div class="field-hint">Showing records for the selected account.</div></div>
+<button type="button" class="small-btn" id="refreshTrades">Refresh</button>
+</div>
+<div id="tradeHistory" class="trade-table-wrap"><div class="empty">Select an account to load trade history.</div></div>
+</section>
+</div>
+</section>
 
-        <div id="message" aria-live="polite"></div>
-      </section>
-    </div>
+<section id="accountManagerView" style="display:none">
+<div class="page-title">
+<p class="eyebrow">TRADING WORKSPACE</p>
+<h2>Account Manager</h2>
+<p class="subtitle">Manage your trading accounts and select the account you want to work with.</p>
+</div>
+<section class="glass selected-card">
+<p class="eyebrow">CURRENTLY SELECTED ACCOUNT</p>
+<div id="selectedName" class="account-name">No account selected</div>
+<div id="selectedBalance" class="balance">$0.00</div>
+<div id="selectedMeta" class="account-meta">Create your first trading account to get started.</div>
+</section>
+<div class="layout">
+<section class="glass panel">
+<h3>Trading Accounts</h3>
+<div id="accountList" class="account-list"><div class="empty">Loading accounts...</div></div>
+</section>
+<section class="glass panel">
+<h3 id="formTitle">Create Trading Account</h3>
+<form id="accountForm">
+<div><label for="accountName">Account name</label><input id="accountName" maxlength="80" placeholder="Example: The5ers 5K" required></div>
+<div><label for="accountType">Account type</label><select id="accountType" required><option value="personal">Personal</option><option value="demo">Demo</option><option value="evaluation">Evaluation</option><option value="funded">Funded</option></select></div>
+<div><label for="startingBalance">Starting balance (USD)</label><input id="startingBalance" type="number" min="0.01" step="0.01" placeholder="Enter your account balance" required></div>
+<div><label for="contractSize">XAUUSD contract size</label><input id="contractSize" type="number" min="0.0001" step="0.0001" value="100" required></div>
+<div class="notice">Currency is fixed to USD for this beta. Starting balance is entered manually. Actual broker balance is not overwritten.</div>
+<div class="form-actions">
+<button type="submit" id="saveAccount" class="primary">Create Account</button>
+<button type="button" id="cancelEdit" hidden>Cancel</button>
+</div>
+</form>
+<div id="message" aria-live="polite"></div>
+</section>
+</div>
+</section>
 
-    <footer>MORSE TRADE · PRIVATE BETA · USD ACCOUNTING</footer>
-  </div>
+<section id="adminReviewView" class="admin-tools" style="display:none">
+<div class="page-title">
+<p class="eyebrow">MORSE TRADE ADMINISTRATION</p>
+<h2>Admin Trade Review</h2>
+<p class="subtitle">Read-only coaching view of invited traders' accounts and journal records.</p>
+</div>
+<div class="notice">Admin Review is read-only. Traders retain control of their own records. Screenshot access uses temporary signed links from the private storage bucket.</div>
+<div class="glass panel">
+<div class="admin-toolbar">
+<div><label for="adminTraderFilter">Trader</label><select id="adminTraderFilter"><option value="">All traders</option></select></div>
+<div><label for="adminAccountFilter">Account</label><select id="adminAccountFilter"><option value="">All accounts</option></select></div>
+<button id="refreshAdminReview" type="button" class="primary">Refresh Review</button>
+</div>
+<div id="adminReviewMessage" class="trade-message" aria-live="polite"></div>
+</div>
+<div id="adminReviewSummary" class="admin-grid">
+<div class="admin-stat"><span class="stat-label">Traders</span><strong>—</strong></div>
+<div class="admin-stat"><span class="stat-label">Accounts</span><strong>—</strong></div>
+<div class="admin-stat"><span class="stat-label">Closed trades</span><strong>—</strong></div>
+</div>
+<div class="glass panel"><h3>Trader Trade Records</h3><div id="adminTradeTable" class="trade-table-wrap"><div class="empty">Select Admin Review to load records.</div></div></div>
+<div id="adminTradeDetail" class="glass panel" hidden><h3>Trade Review Details</h3><div id="adminTradeDetailContent"></div></div>
+</section>
+
+<footer>MORSE TRADE · PRIVATE BETA · USD ACCOUNTING</footer>
+</div>
 </div>
 
 <script>
-const SUPABASE_URL = 'https://szkkzjmjvdcqltiuumsx.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_KvYT4T_oPF1RE7uEgkYwYQ_Ks_b7zi3';
+'use strict';
 
-const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+/* =========================================================
+   SUPABASE CONFIGURATION
+========================================================= */
 
-const $ = id => document.getElementById(id);
+const SUPABASE_URL='https://szkkzjmjvdcqltiuumsx.supabase.co';
+const SUPABASE_KEY='sb_publishable_KvYT4T_oPF1RE7uEgkYwYQ_Ks_b7zi3';
 
-let currentUser = null;
-let isAdmin = false;
-let accounts = [];
-let selectedAccountId = null;
-let editingAccountId = null;
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
 
-function escapeHTML(value) {
-  return String(value ?? '').replace(/[&<>"']/g, char => ({
-    '&':'&amp;', '<':'&lt;', '>':'&gt;',
-    '"':'&quot;', "'":'&#39;'
-  })[char]);
+const SCREENSHOT_BUCKET='morse-trade-screenshots';
+const MAX_SCREENSHOT_BYTES=5*1024*1024;
+
+/* Broker volume settings.
+   Change these only if your broker uses different settings. */
+const LOT_STEP=0.01;
+const MIN_LOT=0.01;
+
+let currentUser=null;
+let isAdmin=false;
+let accounts=[];
+let selectedAccountId=null;
+let editingAccountId=null;
+let trades=[];
+let editingTradeId=null;
+let currentScreenshotPath='';
+
+let adminTrades=[];
+let adminAccounts=[];
+let adminUsers=[];
+
+let realtimeChannel=null;
+let realtimeRefreshTimer=null;
+let realtimeRefreshRunning=false;
+let realtimeRefreshQueued=false;
+let realtimeRetryTimer=null;
+let realtimeRetryAttempt=0;
+
+const views={
+ dashboard:$('dashboardView'),
+ accounts:$('accountManagerView'),
+ journal:$('tradeJournalView'),
+ admin:$('adminReviewView')
+};
+
+const navs={
+ dashboard:$('dashboardNav'),
+ accounts:$('accountManagerNav'),
+ journal:$('tradeJournalNav'),
+ admin:$('adminReviewNav')
+};
+
+/* =========================================================
+   GENERAL HELPERS
+========================================================= */
+
+function escapeHTML(v){
+ return String(v??'').replace(/[&<>"']/g,c=>({
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
+ }[c]));
 }
 
-function money(value) {
-  return new Intl.NumberFormat('en-US', {
-    style:'currency', currency:'USD',
-    minimumFractionDigits:2
-  }).format(Number(value || 0));
+function money(v){
+ return new Intl.NumberFormat('en-US',{
+  style:'currency',
+  currency:'USD',
+  minimumFractionDigits:2
+ }).format(Number(v||0));
 }
 
-function message(text, type='') {
-  $('message').textContent = text;
-  $('message').className = type;
+function message(t,type=''){
+ $('message').textContent=t;
+ $('message').className=type;
 }
 
-function showLogin(text) {
-  $('loginScreen').hidden = false;
-  $('appScreen').hidden = true;
-  $('loginStatus').textContent = text;
-  $('login').hidden = false;
+function tradeMessage(t,type=''){
+ $('tradeMessage').textContent=t;
+ $('tradeMessage').className='trade-message '+type;
 }
 
-function showApp() {
-  $('loginScreen').hidden = true;
-  $('appScreen').hidden = false;
-  $('userEmail').textContent =
-    currentUser.email + (isAdmin ? ' · ADMIN' : '');
+function adminMessage(t,type=''){
+ $('adminReviewMessage').textContent=t;
+ $('adminReviewMessage').className='trade-message '+type;
 }
 
-async function loadAccounts() {
-  const { data, error } = await client
-    .from('trading_accounts')
-    .select('*')
-    .order('created_at', {ascending:false});
+function syncStatus(t,type=''){
+ $('syncStatus').textContent=t;
+ $('syncStatus').className='sync-status '+type;
+}
 
-  if (error) throw error;
+function showLogin(t){
+ $('loginScreen').hidden=false;
+ $('appScreen').hidden=true;
+ $('loginStatus').textContent=t;
+ $('login').hidden=false;
+ $('login').disabled=false;
+ syncStatus('Offline','disconnected');
+}
 
-  accounts = data || [];
+function showApp(){
+ $('loginScreen').hidden=true;
+ $('appScreen').hidden=false;
+ $('userEmail').textContent=(currentUser.email||'')+(isAdmin?' · ADMIN':'');
+ navs.admin.hidden=!isAdmin;
+}
 
-  if (!accounts.some(a => a.id === selectedAccountId)) {
-    const firstActive = accounts.find(a => a.is_active);
-    selectedAccountId = firstActive ? firstActive.id : null;
+/* =========================================================
+   NAVIGATION
+========================================================= */
+
+function setActiveView(name){
+ Object.entries(views).forEach(([key,el])=>{
+  el.style.display=key===name?
+   (key==='dashboard'||key==='journal'?'grid':'block'):'none';
+ });
+
+ Object.entries(navs).forEach(([key,el])=>{
+  el.classList.toggle('active',key===name);
+ });
+
+ if(name==='journal'){
+  prepareTradeForm();
+  loadTrades().catch(e=>tradeMessage('Could not load trades: '+e.message,'error'));
+ }
+
+ if(name==='admin'&&isAdmin){
+  loadAdminReview().catch(e=>adminMessage('Admin review failed: '+e.message,'error'));
+ }
+
+ if(name==='dashboard'){
+  renderDashboardPerformance();
+ }
+}
+
+Object.entries(navs).forEach(([key,el])=>{
+ el.addEventListener('click',()=>{
+  if(key!=='admin'||isAdmin)setActiveView(key);
+ });
+});
+
+/* =========================================================
+   ACCOUNT HELPERS
+========================================================= */
+
+function selectedOwnedAccount(){
+ return accounts.find(a=>
+  a.id===selectedAccountId&&
+  a.user_id===currentUser?.id&&
+  a.is_active
+ );
+}
+
+function accountTrades(id=selectedAccountId){
+ return trades.filter(t=>t.account_id===id);
+}
+
+function journalBalance(a){
+ if(!a)return 0;
+
+ return Number(a.starting_balance||0)+
+  trades
+   .filter(t=>t.account_id===a.id&&t.user_id===currentUser.id)
+   .reduce((s,t)=>s+Number(t.actual_pl||0),0);
+}
+
+async function loadAccounts(){
+ const {data,error}=await client
+  .from('trading_accounts')
+  .select('*')
+  .order('created_at',{ascending:false});
+
+ if(error)throw error;
+
+ accounts=data||[];
+
+ if(!accounts.some(a=>
+  a.id===selectedAccountId&&
+  a.user_id===currentUser.id&&
+  a.is_active
+ )){
+  const first=accounts.find(a=>
+   a.user_id===currentUser.id&&a.is_active
+  );
+  selectedAccountId=first?.id||null;
+ }
+
+ renderAccounts();
+}
+
+function renderAccounts(){
+ const list=$('accountList');
+
+ if(!accounts.length){
+  list.innerHTML='<div class="empty">No trading accounts found.<br>Create your first account to begin.</div>';
+ }else{
+  list.innerHTML=accounts.map(a=>{
+   const own=a.user_id===currentUser.id;
+   const selected=a.id===selectedAccountId;
+   const type=(a.account_type||'personal').charAt(0).toUpperCase()+
+    (a.account_type||'personal').slice(1);
+
+   return `<article class="account ${selected?'selected':''}">
+    <div style="min-width:0">
+     <div class="account-name">${escapeHTML(a.account_name)}</div>
+     <div class="account-meta">${escapeHTML(type)} · USD</div>
+     <div class="balance">${money(a.starting_balance)}</div>
+     <div class="status ${a.is_active?'':'inactive'}">${a.is_active?'● Active':'● Inactive'}</div>
+     ${isAdmin?`<div class="account-meta">Owner ID: ${escapeHTML(a.user_id)}</div>`:''}
+    </div>
+    <div class="account-actions">
+     <button class="small-btn" data-action="select" data-id="${a.id}">${selected?'Selected':'Switch'}</button>
+     ${own?`
+      <button class="small-btn" data-action="edit" data-id="${a.id}">Edit</button>
+      <button class="small-btn danger" data-action="delete" data-id="${a.id}">Delete</button>
+     `:''}
+    </div>
+   </article>`;
+  }).join('');
+ }
+
+ renderSelected();
+}
+
+function renderSelected(){
+ const a=accounts.find(x=>
+  x.id===selectedAccountId&&x.user_id===currentUser.id
+ );
+
+ $('selectedName').textContent=a?.account_name||'No account selected';
+ $('selectedBalance').textContent=money(a?.starting_balance||0);
+
+ $('selectedMeta').textContent=a?
+  `${a.account_type} account · USD · Contract size: ${Number(a.contract_size)} · ${a.is_active?'Active':'Inactive'}`:
+  'Create your first trading account to get started.';
+}
+
+/* =========================================================
+   ACCOUNT FORM
+========================================================= */
+
+function resetAccountForm(){
+ editingAccountId=null;
+ $('accountForm').reset();
+ $('contractSize').value='100';
+ $('formTitle').textContent='Create Trading Account';
+ $('saveAccount').textContent='Create Account';
+ $('cancelEdit').hidden=true;
+}
+
+function editAccount(id){
+ const a=accounts.find(x=>x.id===id);
+
+ if(!a||a.user_id!==currentUser.id){
+  message('You can only edit your own accounts.','error');
+  return;
+ }
+
+ editingAccountId=id;
+ $('accountName').value=a.account_name;
+ $('accountType').value=a.account_type;
+ $('startingBalance').value=a.starting_balance;
+ $('contractSize').value=a.contract_size;
+
+ $('formTitle').textContent='Edit Trading Account';
+ $('saveAccount').textContent='Save Changes';
+ $('cancelEdit').hidden=false;
+
+ message('Editing '+a.account_name);
+ $('accountName').focus();
+}
+
+$('accountList').addEventListener('click',async e=>{
+ const b=e.target.closest('button[data-action]');
+ if(!b)return;
+
+ const a=accounts.find(x=>x.id===b.dataset.id);
+ if(!a)return;
+
+ const action=b.dataset.action;
+
+ if(action==='select'){
+  if(!a.is_active){
+   message('This account is inactive and cannot be selected.','error');
+   return;
   }
+
+  if(a.user_id!==currentUser.id){
+   message('You can review another trader’s account in Admin Review.','error');
+   return;
+  }
+
+  /* Prevent an edit from carrying over to another account. */
+  if(editingTradeId){
+   resetTradeForm();
+   tradeMessage('Previous trade editing cancelled because you switched accounts.');
+  }
+
+  selectedAccountId=a.id;
 
   renderAccounts();
-}
+  renderDashboardPerformance();
+  prepareTradeForm();
 
-function renderAccounts() {
-  const list = $('accountList');
-
-  if (!accounts.length) {
-    list.innerHTML = '<div class="empty">No trading accounts found.<br>Create your first account to begin.</div>';
-  } else {
-    list.innerHTML = accounts.map(a => {
-      const isOwner = a.user_id === currentUser.id;
-      const selected = a.id === selectedAccountId;
-      const type = a.account_type.charAt(0).toUpperCase() + a.account_type.slice(1);
-
-      return `
-        <article class="account ${selected ? 'selected' : ''}">
-          <div style="min-width:0">
-            <div class="account-name">${escapeHTML(a.account_name)}</div>
-            <div class="account-meta">${escapeHTML(type)} · USD</div>
-            <div class="balance">${money(a.starting_balance)}</div>
-            <div class="status ${a.is_active ? '' : 'inactive'}">
-              ${a.is_active ? '● Active' : '● Inactive'}
-            </div>
-            ${isAdmin ? `<div class="account-meta">Owner: ${escapeHTML(a.user_id)}</div>` : ''}
-          </div>
-          <div class="account-actions">
-            <button class="small-btn" data-action="select" data-id="${a.id}">
-              ${selected ? 'Selected' : 'Switch'}
-            </button>
-            ${isOwner ? `
-              <button class="small-btn" data-action="edit" data-id="${a.id}">Edit</button>
-              <button class="small-btn danger" data-action="delete" data-id="${a.id}">Delete</button>
-            ` : ''}
-          </div>
-        </article>
-      `;
-    }).join('');
+  if(views.journal.style.display!=='none'){
+   loadTrades().catch(err=>tradeMessage(err.message,'error'));
   }
 
-  renderSelected();
-}
+  message('Selected account: '+a.account_name,'success');
 
-function renderSelected() {
-  const account = accounts.find(a => a.id === selectedAccountId);
+ }else if(action==='edit'){
+  editAccount(a.id);
 
-  if (!account) {
-    $('selectedName').textContent = 'No account selected';
-    $('selectedBalance').textContent = '$0.00';
-    $('selectedMeta').textContent = 'Create your first trading account to get started.';
-    return;
+ }else if(action==='delete'){
+  if(a.user_id!==currentUser.id)return;
+
+  if(!confirm(`Delete "${a.account_name}"? Accounts linked to existing trades cannot be deleted.`))return;
+
+  b.disabled=true;
+
+  try{
+   const {error}=await client
+    .from('trading_accounts')
+    .delete()
+    .eq('id',a.id)
+    .eq('user_id',currentUser.id);
+
+   if(error)throw error;
+
+   if(selectedAccountId===a.id){
+    selectedAccountId=null;
+   }
+
+   resetAccountForm();
+   await loadAccounts();
+   await loadTrades();
+   renderDashboardPerformance();
+
+   message('Account deleted successfully.','success');
+
+  }catch(err){
+   message('Could not delete account: '+err.message,'error');
+   b.disabled=false;
   }
-
-  $('selectedName').textContent = account.account_name;
-  $('selectedBalance').textContent = money(account.starting_balance);
-
-  const type = account.account_type.charAt(0).toUpperCase() +
-    account.account_type.slice(1);
-
-  $('selectedMeta').textContent =
-    type + ' account · USD · Contract size: ' +
-    Number(account.contract_size) +
-    ' · ' + (account.is_active ? 'Active' : 'Inactive');
-}
-
-function resetForm() {
-  editingAccountId = null;
-  $('accountForm').reset();
-  $('contractSize').value = '100';
-  $('formTitle').textContent = 'Create Trading Account';
-  $('saveAccount').textContent = 'Create Account';
-  $('cancelEdit').hidden = true;
-}
-
-function editAccount(id) {
-  const account = accounts.find(a => a.id === id);
-
-  if (!account || account.user_id !== currentUser.id) {
-    message('You can only edit your own accounts.', 'error');
-    return;
-  }
-
-  editingAccountId = id;
-  $('accountName').value = account.account_name;
-  $('accountType').value = account.account_type;
-  $('startingBalance').value = account.starting_balance;
-  $('contractSize').value = account.contract_size;
-  $('formTitle').textContent = 'Edit Trading Account';
-  $('saveAccount').textContent = 'Save Changes';
-  $('cancelEdit').hidden = false;
-  message('Editing ' + account.account_name);
-  $('accountName').focus();
-}
-
-$('accountList').addEventListener('click', async event => {
-  const button = event.target.closest('button[data-action]');
-  if (!button) return;
-
-  const id = button.dataset.id;
-  const action = button.dataset.action;
-  const account = accounts.find(a => a.id === id);
-
-  if (!account) return;
-
-  if (action === 'select') {
-    if (!account.is_active) {
-      message('This account is inactive and cannot be selected.', 'error');
-      return;
-    }
-
-    selectedAccountId = id;
-    renderAccounts();
-    message('Selected account: ' + account.account_name, 'success');
-  }
-
-  if (action === 'edit') {
-    editAccount(id);
-  }
-
-  if (action === 'delete') {
-    if (account.user_id !== currentUser.id) {
-      message('You cannot delete another trader’s account.', 'error');
-      return;
-    }
-
-    if (!confirm('Delete "' + account.account_name + '"? Accounts linked to existing trades cannot be deleted.')) {
-      return;
-    }
-
-    button.disabled = true;
-
-    try {
-      const { error } = await client
-        .from('trading_accounts')
-        .delete()
-        .eq('id', id)
-        .eq('user_id', currentUser.id);
-
-      if (error) throw error;
-
-      if (selectedAccountId === id) selectedAccountId = null;
-
-      resetForm();
-      await loadAccounts();
-      message('Account deleted successfully.', 'success');
-
-    } catch (error) {
-      message('Could not delete account: ' + error.message, 'error');
-      button.disabled = false;
-    }
-  }
+ }
 });
 
-$('accountForm').addEventListener('submit', async event => {
-  event.preventDefault();
+$('accountForm').addEventListener('submit',async e=>{
+ e.preventDefault();
 
-  const name = $('accountName').value.trim();
-  const type = $('accountType').value;
-  const balance = Number($('startingBalance').value);
-  const contractSize = Number($('contractSize').value);
+ const name=$('accountName').value.trim();
+ const type=$('accountType').value;
+ const balance=Number($('startingBalance').value);
+ const contract=Number($('contractSize').value);
 
-  if (!name || !Number.isFinite(balance) || balance <= 0 ||
-      !Number.isFinite(contractSize) || contractSize <= 0) {
-    message('Please enter valid account details.', 'error');
-    return;
+ if(!name||
+  !Number.isFinite(balance)||balance<=0||
+  !Number.isFinite(contract)||contract<=0
+ ){
+  message('Please enter valid account details.','error');
+  return;
+ }
+
+ const btn=$('saveAccount');
+ btn.disabled=true;
+
+ const payload={
+  account_name:name,
+  account_type:type,
+  starting_balance:balance,
+  account_currency:'USD',
+  contract_size:contract
+ };
+
+ try{
+  if(editingAccountId){
+   const {data,error}=await client
+    .from('trading_accounts')
+    .update(payload)
+    .eq('id',editingAccountId)
+    .eq('user_id',currentUser.id)
+    .select('id')
+    .single();
+
+   if(error)throw error;
+   if(!data)throw new Error('Account update was not confirmed.');
+
+   message('Account updated successfully.','success');
+
+  }else{
+   const {data,error}=await client
+    .from('trading_accounts')
+    .insert({...payload,user_id:currentUser.id})
+    .select()
+    .single();
+
+   if(error)throw error;
+
+   selectedAccountId=data.id;
+   message('Trading account created successfully.','success');
   }
 
-  const button = $('saveAccount');
-  button.disabled = true;
+  resetAccountForm();
+  await loadAccounts();
+  await loadTrades();
+  renderDashboardPerformance();
+  prepareTradeForm();
 
-  const payload = {
-    account_name: name,
-    account_type: type,
-    starting_balance: balance,
-    account_currency: 'USD',
-    contract_size: contractSize
-  };
-
-  try {
-    if (editingAccountId) {
-      const { error } = await client
-        .from('trading_accounts')
-        .update(payload)
-        .eq('id', editingAccountId)
-        .eq('user_id', currentUser.id);
-
-      if (error) throw error;
-
-      message('Account updated successfully.', 'success');
-
-    } else {
-      const { data, error } = await client
-        .from('trading_accounts')
-        .insert({
-          ...payload,
-          user_id: currentUser.id
-        })
-        .select()
-        .single();
-
-      if (error) throw error;
-
-      selectedAccountId = data.id;
-      message('Your trading account was created successfully.', 'success');
-    }
-
-    resetForm();
-    await loadAccounts();
-
-  } catch (error) {
-    message('Account operation failed: ' + error.message, 'error');
-  } finally {
-    button.disabled = false;
-  }
+ }catch(err){
+  message('Account operation failed: '+err.message,'error');
+ }finally{
+  btn.disabled=false;
+ }
 });
 
-$('cancelEdit').addEventListener('click', () => {
-  resetForm();
-  message('Editing cancelled.');
+$('cancelEdit').addEventListener('click',()=>{
+ resetAccountForm();
+ message('Editing cancelled.');
 });
 
-async function startApp() {
-  try {
-    const { data, error } = await client.auth.getSession();
-    if (error) throw error;
+/* =========================================================
+   TRADE CALCULATIONS
+========================================================= */
 
-    if (!data.session) {
-      currentUser = null;
-      showLogin('Please sign in using your invited Google account.');
-      return;
-    }
+function calculateActualPL(entry,exit,lot,direction,contractSize){
+ if(![entry,exit,lot,contractSize].every(Number.isFinite))return null;
 
-    currentUser = data.session.user;
+ if(entry<=0||exit<=0||lot<=0||contractSize<=0)return null;
 
-    const { data: adminResult, error: adminError } =
-      await client.rpc('is_morse_admin');
-
-    if (adminError) throw adminError;
-
-    isAdmin = adminResult === true;
-
-    showApp();
-    message('Loading your trading accounts...');
-
-    await loadAccounts();
-
-    message(
-      accounts.length
-        ? 'Your trading accounts are ready.'
-        : 'Welcome! Create your first trading account.',
-      'success'
-    );
-
-  } catch (error) {
-    showLogin('Connection or permission error: ' + error.message);
-    $('login').hidden = true;
-  }
+ return direction==='BUY'?
+  (exit-entry)*lot*contractSize:
+  (entry-exit)*lot*contractSize;
 }
 
-$('login').addEventListener('click', async () => {
-  $('login').disabled = true;
-  $('loginStatus').textContent = 'Connecting to Google...';
+/* Always round down to the broker's lot increment. */
+function floorLotSize(rawLot){
+ if(!Number.isFinite(rawLot)||rawLot<=0)return 0;
 
-  const { error } = await client.auth.signInWithOAuth({
-    provider:'google',
-    options:{redirectTo:window.location.href}
+ return Math.floor((rawLot+Number.EPSILON)/LOT_STEP)*LOT_STEP;
+}
+
+function updateRiskCalculations(){
+ const balance=Number($('tradeBalanceBefore').value||0);
+ const riskPercent=Number($('tradeRiskPercent').value||0);
+
+ const risk=balance>0&&riskPercent>0?
+  balance*riskPercent/100:0;
+
+ $('tradeRiskAmount').value=risk>0?risk.toFixed(2):'';
+
+ const entry=Number($('tradeEntry').value);
+ const stop=Number($('tradeStop').value);
+ const exit=Number($('tradeExit').value);
+ const direction=$('tradeDirection').value;
+
+ const account=selectedOwnedAccount();
+ const contractSize=Number(account?.contract_size||0);
+
+ let lot=0;
+
+ if(risk>0&&entry>0&&stop>0&&contractSize>0){
+  const validStop=direction==='BUY'?stop<entry:stop>entry;
+
+  if(validStop){
+   const stopDistance=Math.abs(entry-stop);
+   lot=floorLotSize(risk/(stopDistance*contractSize));
+  }
+ }
+
+ $('tradeLotSize').value=lot>=MIN_LOT?lot.toFixed(2):'';
+
+ const actualPL=calculateActualPL(
+  entry,exit,lot,direction,contractSize
+ );
+
+ $('tradeActualPL').value=actualPL===null?'':actualPL.toFixed(2);
+
+ $('tradeActualR').value=
+  actualPL!==null&&risk>0?
+  (actualPL/risk).toFixed(2):'';
+}
+
+function prepareTradeForm(){
+ const a=selectedOwnedAccount();
+
+ $('tradeSelectedAccount').textContent=a?.account_name||'No eligible account';
+ $('tradeJournalBalance').textContent=money(a?journalBalance(a):0);
+ $('tradeCount').textContent=accountTrades().length;
+
+ $('tradeAccountNotice').textContent=a?
+  `Recording closed XAUUSD trades for ${a.account_name}. Your broker balance is never changed by this journal.`:
+  'Select one of your own active trading accounts in Account Manager before recording trades.';
+
+ $('tradeForm').querySelectorAll('input,select,textarea,button').forEach(el=>{
+  if(el.id!=='cancelTradeEdit')el.disabled=!a;
+ });
+
+ $('saveTrade').disabled=!a;
+
+ if(!editingTradeId){
+  $('tradeBalanceBefore').value=a?journalBalance(a).toFixed(2):'';
+  updateRiskCalculations();
+ }
+}
+
+/* =========================================================
+   LOAD AND DISPLAY TRADES
+========================================================= */
+
+async function loadTrades(){
+ const a=selectedOwnedAccount();
+
+ if(!a){
+  trades=[];
+  $('tradeHistory').innerHTML='<div class="empty">Choose one of your own active accounts in Account Manager to view or record trades.</div>';
+  prepareTradeForm();
+  renderDashboardPerformance();
+  return;
+ }
+
+ $('tradeHistory').innerHTML='<div class="empty">Loading trade history...</div>';
+
+ const {data,error}=await client
+  .from('trades')
+  .select('*')
+  .eq('user_id',currentUser.id)
+  .order('trade_date',{ascending:false})
+  .order('created_at',{ascending:false});
+
+ if(error)throw error;
+
+ trades=data||[];
+
+ renderTradeHistory();
+ prepareTradeForm();
+ renderDashboardPerformance();
+}
+
+function renderTradeHistory(){
+ const a=selectedOwnedAccount();
+ const rows=accountTrades();
+
+ if(!a){
+  $('tradeHistory').innerHTML='<div class="empty">Select your own active account first.</div>';
+  return;
+ }
+
+ if(!rows.length){
+  $('tradeHistory').innerHTML='<div class="empty">No trades recorded for this account yet.</div>';
+  return;
+ }
+
+ $('tradeHistory').innerHTML=`<table class="trade-table">
+ <thead>
+ <tr>
+ <th>Date</th><th>Session</th><th>Direction</th><th>Entry</th><th>Exit</th><th>Lot</th><th>Actual P/L</th><th>Actual R</th><th>Outcome</th><th>Screenshot</th><th>Actions</th>
+ </tr>
+ </thead>
+ <tbody>
+ ${rows.map(t=>`<tr>
+ <td>${escapeHTML(t.trade_date)}</td>
+ <td>${escapeHTML(t.session||'—')}</td>
+ <td><strong>${escapeHTML(t.direction)}</strong></td>
+ <td>${Number(t.entry).toFixed(2)}</td>
+ <td>${Number(t.exit_price).toFixed(2)}</td>
+ <td>${Number(t.lot_size).toFixed(2)}</td>
+ <td class="${Number(t.actual_pl)>0?'positive':Number(t.actual_pl)<0?'negative':''}">${money(t.actual_pl)}</td>
+ <td>${Number(t.actual_r||0).toFixed(2)}R</td>
+ <td class="outcome-${String(t.outcome).toLowerCase()}">${escapeHTML(t.outcome)}</td>
+ <td>${t.screenshot_url?`<button type="button" class="small-btn" data-trade-action="screenshot" data-id="${t.id}">View</button>`:'—'}</td>
+ <td><div class="trade-actions">
+ <button type="button" data-trade-action="edit" data-id="${t.id}">Edit</button>
+ <button type="button" class="danger" data-trade-action="delete" data-id="${t.id}">Delete</button>
+ </div></td>
+ </tr>`).join('')}
+ </tbody>
+ </table>`;
+}
+
+/* =========================================================
+   TRADE FORM RESET AND EDIT
+========================================================= */
+
+function resetTradeForm(){
+ editingTradeId=null;
+ currentScreenshotPath='';
+
+ $('tradeForm').reset();
+ $('tradeDate').value=new Date().toLocaleDateString('en-CA');
+
+ $('tradeActualPL').value='';
+ $('tradeLotSize').value='';
+ $('tradeOutcome').value='Win';
+
+ $('tradeFormTitle').textContent='Record Closed Trade';
+ $('saveTrade').textContent='Save Trade';
+ $('cancelTradeEdit').hidden=true;
+ $('existingScreenshot').textContent='';
+
+ prepareTradeForm();
+ updateRiskCalculations();
+}
+
+function editTrade(id){
+ const t=trades.find(x=>x.id===id);
+
+ if(!t||t.user_id!==currentUser.id||t.account_id!==selectedAccountId){
+  tradeMessage('You can only edit your own trade in the selected account.','error');
+  return;
+ }
+
+ editingTradeId=id;
+ currentScreenshotPath=t.screenshot_url||'';
+
+ const fields={
+  tradeDate:t.trade_date,
+  tradeSession:t.session||'Asia',
+  tradeSetup:t.setup||'',
+  tradeDirection:t.direction,
+  tradeEntry:t.entry,
+  tradeStop:t.stop_loss,
+  tradeTarget:t.take_profit??'',
+  tradeExit:t.exit_price,
+  tradeBalanceBefore:t.balance_before,
+  tradeRiskPercent:t.risk_percent,
+  tradeOutcome:t.outcome,
+  tradeRules:t.followed_rules||'Yes',
+  tradeEmotion:t.emotion||'',
+  tradeNotes:t.notes||'',
+  tradeLesson:t.lesson||''
+ };
+
+ Object.entries(fields).forEach(([id,v])=>{
+  $(id).value=v;
+ });
+
+ $('tradeScreenshot').value='';
+
+ $('existingScreenshot').textContent=currentScreenshotPath?
+  'A screenshot is attached. Upload another image to replace it.':
+  'No screenshot attached.';
+
+ $('tradeFormTitle').textContent='Edit Closed Trade';
+ $('saveTrade').textContent='Save Changes';
+ $('cancelTradeEdit').hidden=false;
+
+ updateRiskCalculations();
+
+ $('tradeFormTitle').scrollIntoView({
+  behavior:'smooth',
+  block:'start'
+ });
+}
+
+/* =========================================================
+   SCREENSHOT UPLOADS
+========================================================= */
+
+async function uploadTradeScreenshot(file){
+ if(!file)return '';
+
+ if(file.size>MAX_SCREENSHOT_BYTES){
+  throw new Error('Screenshot exceeds the 5 MB limit.');
+ }
+
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)){
+  throw new Error('Use a JPG, PNG or WEBP image.');
+ }
+
+ const ext=file.type==='image/jpeg'?'jpg':file.type.split('/')[1];
+
+ const path=`${currentUser.id}/${selectedAccountId}/${crypto.randomUUID()}.${ext}`;
+
+ const {error}=await client
+  .storage
+  .from(SCREENSHOT_BUCKET)
+  .upload(path,file,{
+   contentType:file.type,
+   upsert:false
   });
 
-  if (error) {
-    $('loginStatus').textContent = 'Login error: ' + error.message;
-    $('login').disabled = false;
+ if(error)throw error;
+
+ return path;
+}
+
+async function openTradeScreenshot(path){
+ const w=window.open('about:blank','_blank');
+
+ try{
+  const {data,error}=await client
+   .storage
+   .from(SCREENSHOT_BUCKET)
+   .createSignedUrl(path,120);
+
+  if(error)throw error;
+
+  if(w){
+   w.opener=null;
+   w.location.href=data.signedUrl;
+  }else{
+   window.location.href=data.signedUrl;
   }
+
+ }catch(err){
+  if(w)w.close();
+  throw err;
+ }
+}
+
+/* =========================================================
+   AUTOMATIC CALCULATION EVENT LISTENERS
+========================================================= */
+
+[
+ 'tradeBalanceBefore',
+ 'tradeRiskPercent',
+ 'tradeEntry',
+ 'tradeStop',
+ 'tradeExit',
+ 'tradeDirection'
+].forEach(id=>{
+ $(id).addEventListener('input',updateRiskCalculations);
+ $(id).addEventListener('change',updateRiskCalculations);
 });
 
-$('logout').addEventListener('click', async () => {
-  $('logout').disabled = true;
+/* =========================================================
+   SAVE CLOSED TRADE
+========================================================= */
 
-  const { error } = await client.auth.signOut();
+$('tradeForm').addEventListener('submit',async e=>{
+ e.preventDefault();
 
-  if (error) {
-    message('Sign-out error: ' + error.message, 'error');
-    $('logout').disabled = false;
-    return;
+ const a=selectedOwnedAccount();
+
+ if(!a){
+  tradeMessage('Select one of your own active accounts first.','error');
+  return;
+ }
+
+ const entry=Number($('tradeEntry').value);
+ const stop=Number($('tradeStop').value);
+ const target=Number($('tradeTarget').value);
+ const exit=Number($('tradeExit').value);
+
+ const balance=Number($('tradeBalanceBefore').value);
+ const pct=Number($('tradeRiskPercent').value);
+
+ const direction=$('tradeDirection').value;
+ const contractSize=Number(a.contract_size||0);
+
+ const risk=balance*pct/100;
+
+ const validStops=direction==='BUY'?
+  stop<entry&&target>entry:
+  stop>entry&&target<entry;
+
+ if(
+  ![
+   entry,stop,target,exit,balance,pct,risk,contractSize
+  ].every(Number.isFinite)||
+  entry<=0||stop<=0||target<=0||exit<=0||
+  balance<=0||pct<=0||pct>100||
+  risk<=0||contractSize<=0||
+  !validStops||
+  entry===stop
+ ){
+  tradeMessage('Check your prices, balance, risk, and contract size. Risk must be between 0.01% and 100%. Stop loss and take profit must be on the correct sides of entry.','error');
+  return;
+ }
+
+ const stopDistance=Math.abs(entry-stop);
+ const rawLot=risk/(stopDistance*contractSize);
+ const lot=floorLotSize(rawLot);
+
+ if(!Number.isFinite(lot)||lot<MIN_LOT){
+  tradeMessage('Calculated lot size is below the minimum 0.01 lots. Increase the valid risk amount or review your stop distance.','error');
+  return;
+ }
+
+ const actualPL=calculateActualPL(
+  entry,exit,lot,direction,contractSize
+ );
+
+ if(actualPL===null||!Number.isFinite(actualPL)){
+  tradeMessage('Could not calculate the actual P/L. Check your trade values.','error');
+  return;
+ }
+
+ $('tradeLotSize').value=lot.toFixed(2);
+ $('tradeActualPL').value=actualPL.toFixed(2);
+ $('tradeRiskAmount').value=risk.toFixed(2);
+ $('tradeActualR').value=(actualPL/risk).toFixed(2);
+
+ const outcome=$('tradeOutcome').value;
+
+ const actualOutcome=
+  actualPL>0.01?'Win':
+  actualPL< -0.01?'Loss':
+  'Breakeven';
+
+ if(outcome!==actualOutcome){
+  if(!confirm(`The calculated P/L indicates "${actualOutcome}", but the selected outcome is "${outcome}". Save using the calculated outcome "${actualOutcome}"?`)){
+   return;
   }
 
-  currentUser = null;
-  isAdmin = false;
-  accounts = [];
-  selectedAccountId = null;
-  showLogin('You have signed out successfully.');
-  $('logout').disabled = false;
-});
+  $('tradeOutcome').value=actualOutcome;
+ }
 
-client.auth.onAuthStateChange((event) => {
-  if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') {
-    setTimeout(startApp, 0);
+ const btn=$('saveTrade');
+ btn.disabled=true;
+
+ let newPath='';
+ const oldPath=currentScreenshotPath;
+ const tradeBeingEdited=editingTradeId;
+
+ try{
+  const file=$('tradeScreenshot').files[0];
+
+  if(file){
+   newPath=await uploadTradeScreenshot(file);
   }
+
+  const payload={
+   user_id:currentUser.id,
+   account_id:a.id,
+   trade_date:$('tradeDate').value,
+   session:$('tradeSession').value,
+   setup:$('tradeSetup').value.trim(),
+   direction,
+   entry,
+   stop_loss:stop,
+   take_profit:target,
+   exit_price:exit,
+   balance_before:balance,
+   risk_percent:pct,
+   risk_amount:risk,
+   lot_size:lot,
+   stop_pips:0,
+   target_pips:0,
+   planned_rr:Math.abs(target-entry)/Math.abs(entry-stop),
+   actual_pl:actualPL,
+   actual_r:actualPL/risk,
+   outcome:actualOutcome,
+   screenshot_url:newPath||oldPath,
+   followed_rules:$('tradeRules').value,
+   emotion:$('tradeEmotion').value,
+   notes:$('tradeNotes').value.trim(),
+   lesson:$('tradeLesson').value.trim()
+  };
+
+  let result;
+
+  if(tradeBeingEdited){
+   result=await client
+    .from('trades')
+    .update(payload)
+    .eq('id',tradeBeingEdited)
+    .eq('user_id',currentUser.id)
+    .eq('account_id',a.id)
+    .select('id')
+    .single();
+
+  }else{
+   result=await client
+    .from('trades')
+    .insert(payload)
+    .select('id')
+    .single();
+  }
+
+  if(result.error)throw result.error;
+
+  if(!result.data){
+   throw new Error('The database did not confirm the trade save.');
+  }
+
+  if(newPath&&oldPath){
+   const {error}=await client
+    .storage
+    .from(SCREENSHOT_BUCKET)
+    .remove([oldPath]);
+
+   if(error){
+    console.warn('Old screenshot cleanup failed:',error.message);
+   }
+  }
+
+  tradeMessage(
+   tradeBeingEdited?'Trade updated successfully.':'Trade saved successfully.',
+   'success'
+  );
+
+  resetTradeForm();
+  await loadTrades();
+
+ }catch(err){
+  if(newPath){
+   await client.storage.from(SCREENSHOT_BUCKET).remove([newPath]);
+  }
+
+  tradeMessage('Could not save trade: '+err.message,'error');
+
+ }finally{
+  btn.disabled=false;
+ }
 });
 
-startApp();
+$('cancelTradeEdit').addEventListener('click',()=>{
+ resetTradeForm();
+ tradeMessage('Trade editing cancelled.');
+});
+
+$('refreshTrades').addEventListener('click',()=>{
+ loadTrades()
+  .then(()=>tradeMessage('Trade history refreshed.','success'))
+  .catch(e=>tradeMessage('Refresh failed: '+e.message,'error'));
+});
+
+/* =========================================================
+   TRADE HISTORY ACTIONS
+========================================================= */
+
+$('tradeHistory').addEventListener('click',async e=>{
+ const b=e.target.closest('button[data-trade-action]');
+ if(!b)return;
+
+ const t=trades.find(x=>x.id===b.dataset.id);
+
+ if(!t||t.user_id!==currentUser.id||t.account_id!==selectedAccountId)return;
+
+ const action=b.dataset.tradeAction;
+
+ if(action==='edit'){
+  editTrade(t.id);
+  return;
+ }
+
+ if(action==='screenshot'){
+  try{
+   await openTradeScreenshot(t.screenshot_url);
+  }catch(err){
+   tradeMessage('Could not open screenshot: '+err.message,'error');
+  }
+  return;
+ }
+
+ if(action==='delete'&&confirm('Delete this trade journal entry? This cannot be undone.')){
+  b.disabled=true;
+
+  try{
+   const {data,error}=await client
+    .from('trades')
+    .delete()
+    .eq('id',t.id)
+    .eq('user_id',currentUser.id)
+    .eq('account_id',selectedAccountId)
+    .select('id')
+    .single();
+
+   if(error)throw error;
+   if(!data)throw new Error('Trade deletion was not confirmed.');
+
+   if(t.screenshot_url){
+    const {error:se}=await client
+     .storage
+     .from(SCREENSHOT_BUCKET)
+     .remove([t.screenshot_url]);
+
+    if(se){
+     console.warn('Screenshot cleanup failed:',se.message);
+    }
+   }
+
+   if(editingTradeId===t.id){
+    resetTradeForm();
+   }
+
+   tradeMessage('Trade deleted.','success');
+   await loadTrades();
+
+  }catch(err){
+   tradeMessage('Could not delete trade: '+err.message,'error');
+   b.disabled=false;
+  }
+ }
+});
+
+/* =========================================================
+   DASHBOARD STATISTICS
+========================================================= */
+
+function summarize(list){
+ const net=list.reduce((s,t)=>s+Number(t.actual_pl||0),0);
+
+ const wins=list.filter(t=>Number(t.actual_pl)>0.01).length;
+
+ const gp=list
+  .filter(t=>Number(t.actual_pl)>0)
+  .reduce((s,t)=>s+Number(t.actual_pl),0);
+
+ const gl=Math.abs(
+  list
+   .filter(t=>Number(t.actual_pl)<0)
+   .reduce((s,t)=>s+Number(t.actual_pl),0)
+ );
+
+ const rs=list
+  .filter(t=>t.actual_r!==null&&t.actual_r!==undefined&&Number.isFinite(Number(t.actual_r)))
+  .map(t=>Number(t.actual_r));
+
+ return{
+  net,
+  count:list.length,
+  winRate:list.length?wins/list.length*100:null,
+  pf:gl>0?gp/gl:(gp>0?Infinity:null),
+  avgR:rs.length?rs.reduce((s,v)=>s+v,0)/rs.length:null
+ };
+}
+
+function renderDashboardPerformance(){
+ const owned=accounts.filter(a=>a.user_id===currentUser?.id);
+ const mine=trades.filter(t=>t.user_id===currentUser?.id);
+
+ const a=owned.find(x=>x.id===selectedAccountId);
+ const selected=a?mine.filter(t=>t.account_id===a.id):[];
+
+ const s=summarize(selected);
+ const o=summarize(mine);
+
+ $('dashBalance').textContent=money(a?Number(a.starting_balance)+s.net:0);
+ $('dashNetPL').textContent=money(s.net);
+ $('dashWinRate').textContent=s.winRate===null?'—':s.winRate.toFixed(1)+'%';
+ $('dashTrades').textContent=s.count;
+ $('dashProfitFactor').textContent=s.pf===null?'N/A':s.pf===Infinity?'∞':s.pf.toFixed(2);
+ $('dashAverageR').textContent=s.avgR===null?'—':s.avgR.toFixed(2)+'R';
+
+ const daily={};
+
+ selected.forEach(t=>{
+  daily[t.trade_date]=(daily[t.trade_date]||0)+Number(t.actual_pl||0);
+ });
+
+ const entries=Object.entries(daily);
+
+ const best=entries.length?
+  entries.reduce((x,y)=>y[1]>x[1]?x:y):null;
+
+ const worst=entries.length?
+  entries.reduce((x,y)=>y[1]<x[1]?x:y):null;
+
+ $('dashBestDay').textContent=best?
+  `${best[0]} · ${money(best[1])}`:'—';
+
+ $('dashWorstDay').textContent=worst?
+  `${worst[0]} · ${money(worst[1])}`:'—';
+
+ $('overallNetPL').textContent=money(o.net);
+ $('overallTrades').textContent=o.count;
+
+ $('overallWinRate').textContent=
+  o.winRate===null?'—':o.winRate.toFixed(1)+'%';
+
+ $('overallProfitFactor').textContent=
+  o.pf===null?'N/A':o.pf===Infinity?'∞':o.pf.toFixed(2);
+
+ $('accountComparison').innerHTML=owned.length?
+  owned.map(ac=>{
+   const z=summarize(mine.filter(t=>t.account_id===ac.id));
+
+   return `<div class="comparison-row">
+    <div>
+     <strong>${escapeHTML(ac.account_name)}</strong>
+     <div class="field-hint">${z.count} closed trades</div>
+    </div>
+    <strong class="${z.net>0?'positive':z.net<0?'negative':''}">${money(z.net)}</strong>
+   </div>`;
+  }).join(''):
+  '<div class="empty-dashboard">Create an account to see account comparisons.</div>';
+
+ drawPLCharts(selected);
+}
+
+/* =========================================================
+   DASHBOARD CHARTS
+========================================================= */
+
+function drawPLCharts(list){
+
+ function setupCanvas(id){
+  const c=$(id);
+  if(!c)return null;
+
+  const rect=c.getBoundingClientRect();
+  const w=Math.max(260,rect.width||500);
+  const h=260;
+  const dpr=window.devicePixelRatio||1;
+
+  c.width=w*dpr;
+  c.height=h*dpr;
+
+  const ctx=c.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+
+  return{ctx,w,h};
+ }
+
+ const sorted=[...list].sort((a,b)=>
+  a.trade_date.localeCompare(b.trade_date)
+ );
+
+ const dailyMap={};
+
+ sorted.forEach(t=>{
+  dailyMap[t.trade_date]=
+   (dailyMap[t.trade_date]||0)+Number(t.actual_pl||0);
+ });
+
+ const dates=Object.keys(dailyMap);
+ const dailyValues=dates.map(d=>dailyMap[d]);
+
+ /* DAILY PROFIT AND LOSS BAR CHART */
+ {
+  const chart=setupCanvas('dailyPLChart');
+
+  if(chart){
+   const {ctx,w,h}=chart;
+   const p=38;
+
+   if(!dailyValues.length){
+    ctx.fillStyle='#8B9AAF';
+    ctx.textAlign='center';
+    ctx.font='12px Arial';
+    ctx.fillText('No closed trades recorded yet',w/2,h/2);
+
+   }else{
+    const min=Math.min(0,...dailyValues);
+    const max=Math.max(0,...dailyValues);
+    const range=max-min||1;
+    const y=v=>h-p-(v-min)/range*(h-2*p);
+    const zero=y(0);
+
+    ctx.strokeStyle='rgba(255,255,255,.18)';
+    ctx.beginPath();
+    ctx.moveTo(p,zero);
+    ctx.lineTo(w-p,zero);
+    ctx.stroke();
+
+    const slot=(w-2*p)/dailyValues.length;
+    const barWidth=Math.min(45,slot*.55);
+
+    dailyValues.forEach((v,i)=>{
+     const x=p+i*slot+(slot-barWidth)/2;
+     const end=y(v);
+
+     ctx.fillStyle=v>=0?'#65C99A':'#E27676';
+
+     ctx.fillRect(
+      x,
+      Math.min(zero,end),
+      barWidth,
+      Math.max(2,Math.abs(zero-end))
+     );
+
+     ctx.fillStyle='#F3F5F8';
+     ctx.font='10px Arial';
+     ctx.textAlign='center';
+
+     ctx.fillText(
+      money(v),
+      x+barWidth/2,
+      v>=0?Math.max(12,end-7):Math.min(h-12,end+15)
+     );
+
+     ctx.fillStyle='#8B9AAF';
+
+     ctx.fillText(
+      dates[i].slice(5),
+      x+barWidth/2,
+      h-10
+     );
+    });
+   }
+  }
+ }
+
+ /* CUMULATIVE PERFORMANCE LINE CHART */
+ {
+  const chart=setupCanvas('cumulativePLChart');
+
+  if(chart){
+   const {ctx,w,h}=chart;
+   const p=38;
+
+   if(!dailyValues.length){
+    ctx.fillStyle='#8B9AAF';
+    ctx.textAlign='center';
+    ctx.font='12px Arial';
+    ctx.fillText('No closed trades recorded yet',w/2,h/2);
+
+   }else{
+    let running=0;
+    const cumulative=dailyValues.map(v=>running+=v);
+
+    const min=Math.min(0,...cumulative);
+    const max=Math.max(0,...cumulative);
+    const range=max-min||1;
+
+    const y=v=>h-p-(v-min)/range*(h-2*p);
+
+    const x=i=>p+(cumulative.length===1?0:
+     i*(w-2*p)/(cumulative.length-1));
+
+    ctx.strokeStyle='rgba(255,255,255,.18)';
+    ctx.beginPath();
+    ctx.moveTo(p,y(0));
+    ctx.lineTo(w-p,y(0));
+    ctx.stroke();
+
+    ctx.strokeStyle='#C8AA70';
+    ctx.lineWidth=2;
+    ctx.beginPath();
+
+    cumulative.forEach((v,i)=>{
+     if(i===0)ctx.moveTo(x(i),y(v));
+     else ctx.lineTo(x(i),y(v));
+    });
+
+    ctx.stroke();
+
+    cumulative.forEach((v,i)=>{
+     ctx.fillStyle=v>=0?'#65C99A':'#E27676';
+     ctx.beginPath();
+     ctx.arc(x(i),y(v),5,0,Math.PI*2);
+     ctx.fill();
+
+     ctx.fillStyle='#F3F5F8';
+     ctx.font='10px Arial';
+     ctx.textAlign='center';
+     ctx.fillText(money(v),x(i),Math.max(12,y(v)-12));
+
+     ctx.fillStyle='#8B9AAF';
+     ctx.fillText(dates[i].slice(5),x(i),h-10);
+    });
+   }
+  }
+ }
+
+ /* WIN / LOSS DISTRIBUTION */
+ {
+  const chart=setupCanvas('winLossChart');
+
+  if(chart){
+   const {ctx,w,h}=chart;
+
+   const wins=list.filter(t=>Number(t.actual_pl)>0.01).length;
+   const losses=list.filter(t=>Number(t.actual_pl)<-0.01).length;
+   const breakeven=list.length-wins-losses;
+   const total=wins+losses;
+
+   const cx=w/2;
+   const cy=h/2;
+   const radius=83;
+
+   if(total===0){
+    ctx.fillStyle='#8B9AAF';
+    ctx.font='12px Arial';
+    ctx.textAlign='center';
+    ctx.fillText('No wins or losses yet',cx,cy);
+
+   }else{
+    const segments=[
+     {value:wins,color:'#65C99A'},
+     {value:losses,color:'#E27676'}
+    ];
+
+    let start=-Math.PI/2;
+
+    segments.forEach(segment=>{
+     if(!segment.value)return;
+
+     const angle=segment.value/total*Math.PI*2;
+
+     ctx.beginPath();
+     ctx.moveTo(cx,cy);
+     ctx.arc(cx,cy,radius,start,start+angle);
+     ctx.closePath();
+     ctx.fillStyle=segment.color;
+     ctx.fill();
+
+     start+=angle;
+    });
+
+    ctx.beginPath();
+    ctx.arc(cx,cy,49,0,Math.PI*2);
+    ctx.fillStyle='#101820';
+    ctx.fill();
+
+    ctx.fillStyle='#F3F5F8';
+    ctx.font='bold 23px Arial';
+    ctx.textAlign='center';
+
+    ctx.fillText(
+     (wins/total*100).toFixed(0)+'%',
+     cx,cy+5
+    );
+
+    ctx.font='10px Arial';
+    ctx.fillStyle='#8B9AAF';
+    ctx.fillText('WIN RATE',cx,cy+21);
+   }
+
+   $('winLossLegend').innerHTML=`
+    <span style="color:#65C99A">● Wins: ${wins}</span>
+    &nbsp;&nbsp;
+    <span style="color:#E27676">● Losses: ${losses}</span>
+    &nbsp;&nbsp;
+    <span style="color:#C8AA70">● Breakeven: ${breakeven}</span>
+   `;
+  }
+ }
+}
+
+window.addEventListener('resize',()=>{
+ if(views.dashboard.style.display!=='none'){
+  renderDashboardPerformance();
+ }
+});
+
+/* =========================================================
+   ADMIN REVIEW
+========================================================= */
+
+async function loadAdminReview(){
+ if(!isAdmin){
+  throw new Error('Administrator access required.');
+ }
+
+ adminMessage('Loading trader records...');
+
+ const [ar,tr]=await Promise.all([
+  client.from('trading_accounts').select('*').order('created_at',{ascending:false}),
+  client.from('trades').select('*').order('trade_date',{ascending:false}).order('created_at',{ascending:false})
+ ]);
+
+ if(ar.error)throw new Error('Accounts: '+ar.error.message);
+ if(tr.error)throw new Error('Trades: '+tr.error.message);
+
+ adminAccounts=ar.data||[];
+ adminTrades=tr.data||[];
+
+ const ids=[...new Set([
+  ...adminAccounts.map(a=>a.user_id),
+  ...adminTrades.map(t=>t.user_id)
+ ])];
+
+ adminUsers=ids.map(id=>({
+  id,
+  email:id===currentUser.id?(currentUser.email||'Current admin'):id
+ }));
+
+ populateAdminFilters();
+ renderAdminReview();
+
+ adminMessage('Admin review loaded. Records are read-only.','success');
+}
+
+function populateAdminFilters(){
+ const trader=$('adminTraderFilter');
+ const account=$('adminAccountFilter');
+
+ const oldTrader=trader.value;
+ const oldAccount=account.value;
+
+ trader.innerHTML='<option value="">All traders</option>'+
+  adminUsers.map(u=>
+   `<option value="${u.id}">${escapeHTML(u.email)}</option>`
+  ).join('');
+
+ account.innerHTML='<option value="">All accounts</option>'+
+  adminAccounts.map(a=>
+   `<option value="${a.id}">${escapeHTML(a.account_name)} · ${escapeHTML(a.user_id.slice(0,8))}</option>`
+  ).join('');
+
+ if(adminUsers.some(u=>u.id===oldTrader)){
+  trader.value=oldTrader;
+ }
+
+ if(adminAccounts.some(a=>a.id===oldAccount)){
+  account.value=oldAccount;
+ }
+}
+
+function renderAdminReview(){
+ const trader=$('adminTraderFilter').value;
+ const account=$('adminAccountFilter').value;
+
+ const filtered=adminTrades.filter(t=>
+  (!trader||t.user_id===trader)&&
+  (!account||t.account_id===account)
+ );
+
+ const accountRows=adminAccounts.filter(a=>
+  (!trader||a.user_id===trader)&&
+  (!account||a.id===account)
+ );
+
+ const users=new Set(filtered.map(t=>t.user_id));
+
+ $('adminReviewSummary').innerHTML=`
+ <div class="admin-stat"><span class="stat-label">Traders in results</span><strong>${users.size}</strong></div>
+ <div class="admin-stat"><span class="stat-label">Accounts in results</span><strong>${accountRows.length}</strong></div>
+ <div class="admin-stat"><span class="stat-label">Closed trades</span><strong>${filtered.length}</strong></div>`;
+
+ if(!filtered.length){
+  $('adminTradeTable').innerHTML='<div class="empty">No trade records match these filters.</div>';
+  $('adminTradeDetail').hidden=true;
+  return;
+ }
+
+ $('adminTradeTable').innerHTML=`<table class="trade-table admin-table">
+ <thead>
+ <tr><th>Date</th><th>Trader ID</th><th>Account</th><th>Session</th><th>Direction</th><th>Entry</th><th>Exit</th><th>Lot</th><th>P/L</th><th>Actual R</th><th>Outcome</th><th>Review</th></tr>
+ </thead>
+ <tbody>
+ ${filtered.map(t=>{
+  const a=adminAccounts.find(x=>x.id===t.account_id);
+
+  return `<tr>
+   <td>${escapeHTML(t.trade_date)}</td>
+   <td>${escapeHTML(t.user_id.slice(0,8))}…</td>
+   <td>${escapeHTML(a?.account_name||'Unknown account')}</td>
+   <td>${escapeHTML(t.session||'—')}</td>
+   <td>${escapeHTML(t.direction)}</td>
+   <td>${Number(t.entry).toFixed(2)}</td>
+   <td>${Number(t.exit_price).toFixed(2)}</td>
+   <td>${Number(t.lot_size).toFixed(2)}</td>
+   <td class="${Number(t.actual_pl)>0?'positive':Number(t.actual_pl)<0?'negative':''}">${money(t.actual_pl)}</td>
+   <td>${Number(t.actual_r||0).toFixed(2)}R</td>
+   <td>${escapeHTML(t.outcome)}</td>
+   <td><button type="button" class="small-btn" data-admin-review="${t.id}">View details</button></td>
+  </tr>`;
+ }).join('')}
+ </tbody>
+ </table>`;
+}
+
+$('adminTraderFilter').addEventListener('change',renderAdminReview);
+$('adminAccountFilter').addEventListener('change',renderAdminReview);
+
+$('refreshAdminReview').addEventListener('click',()=>{
+ loadAdminReview().catch(e=>
+  adminMessage('Admin review failed: '+e.message,'error')
+ );
+});
+
+$('adminTradeTable').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-admin-review]');
+ if(!b)return;
+
+ const t=adminTrades.find(x=>x.id===b.dataset.adminReview);
+ if(!t)return;
+
+ const a=adminAccounts.find(x=>x.id===t.account_id);
+
+ $('adminTradeDetail').hidden=false;
+
+ $('adminTradeDetailContent').innerHTML=`
+ <div class="admin-detail">
+ <h4>${escapeHTML(a?.account_name||'Unknown account')} · ${escapeHTML(t.trade_date)}</h4>
+
+ <div class="admin-grid">
+  <div class="admin-stat"><span class="stat-label">Trader user ID</span><strong style="font-size:11px;overflow-wrap:anywhere">${escapeHTML(t.user_id)}</strong></div>
+  <div class="admin-stat"><span class="stat-label">Risk amount</span><strong>${money(t.risk_amount)}</strong></div>
+  <div class="admin-stat"><span class="stat-label">Planned RR</span><strong>${Number(t.planned_rr||0).toFixed(2)}R</strong></div>
+ </div>
+
+ <p class="admin-note">
+ <b>Setup:</b> ${escapeHTML(t.setup||'—')}<br>
+ <b>Followed rules:</b> ${escapeHTML(t.followed_rules||'—')}<br>
+ <b>Emotion:</b> ${escapeHTML(t.emotion||'—')}<br>
+ <b>Notes:</b> ${escapeHTML(t.notes||'—')}<br>
+ <b>Lesson learned:</b> ${escapeHTML(t.lesson||'—')}
+ </p>
+
+ <div class="admin-actions">
+ ${t.screenshot_url?'<button type="button" class="small-btn primary" id="adminViewScreenshot">View screenshot</button>':''}
+ </div>
+ </div>`;
+
+ $('adminTradeDetail').scrollIntoView({
+  behavior:'smooth',
+  block:'start'
+ });
+
+ const view=$('adminViewScreenshot');
+
+ if(view){
+  view.addEventListener('click',async()=>{
+   view.disabled=true;
+
+   try{
+    await openTradeScreenshot(t.screenshot_url);
+   }catch(err){
+    adminMessage('Could not open screenshot: '+err.message,'error');
+   }finally{
+    view.disabled=false;
+   }
+  });
+ }
+});
+
+/* =========================================================
+   REALTIME SYNCHRONIZATION
+========================================================= */
+
+function stopRealtime(resetRetry=true){
+ if(realtimeChannel){
+  client.removeChannel(realtimeChannel);
+  realtimeChannel=null;
+ }
+
+ if(realtimeRefreshTimer){
+  clearTimeout(realtimeRefreshTimer);
+  realtimeRefreshTimer=null;
+ }
+
+ if(realtimeRetryTimer){
+  clearTimeout(realtimeRetryTimer);
+  realtimeRetryTimer=null;
+ }
+
+ realtimeRefreshRunning=false;
+ realtimeRefreshQueued=false;
+
+ if(resetRetry){
+  realtimeRetryAttempt=0;
+ }
+}
+
+function scheduleRealtimeReconnect(){
+ if(!currentUser||realtimeRetryTimer)return;
+
+ const delay=Math.min(
+  30000,
+  1000*Math.pow(2,realtimeRetryAttempt)
+ );
+
+ realtimeRetryAttempt++;
+
+ syncStatus('Reconnecting in '+Math.ceil(delay/1000)+'s…','disconnected');
+
+ realtimeRetryTimer=setTimeout(()=>{
+  realtimeRetryTimer=null;
+
+  if(currentUser){
+   startRealtime(false);
+  }
+ },delay);
+}
+
+function startRealtime(resetRetry=true){
+ stopRealtime(resetRetry);
+
+ if(!currentUser)return;
+
+ syncStatus('Connecting live sync…');
+
+ realtimeChannel=client
+  .channel('morse-trade-live-'+currentUser.id)
+
+  .on('postgres_changes',{
+   event:'*',
+   schema:'public',
+   table:'trading_accounts'
+  },payload=>{
+   console.log('Realtime account update:',payload.eventType);
+   scheduleRealtimeRefresh();
+  })
+
+  .on('postgres_changes',{
+   event:'*',
+   schema:'public',
+   table:'trades'
+  },payload=>{
+   console.log('Realtime trade update:',payload.eventType);
+   scheduleRealtimeRefresh();
+  })
+
+  .subscribe(status=>{
+   if(status==='SUBSCRIBED'){
+    realtimeRetryAttempt=0;
+    syncStatus('● Live sync connected','connected');
+
+   }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){
+    syncStatus('Live sync unavailable','disconnected');
+    console.warn('Supabase Realtime status:',status);
+    scheduleRealtimeReconnect();
+
+   }else if(status==='CLOSED'){
+    syncStatus('Live sync disconnected','disconnected');
+
+    if(currentUser){
+     scheduleRealtimeReconnect();
+    }
+   }
+  });
+}
+
+function scheduleRealtimeRefresh(){
+ if(!currentUser)return;
+
+ if(realtimeRefreshTimer){
+  clearTimeout(realtimeRefreshTimer);
+ }
+
+ realtimeRefreshTimer=setTimeout(()=>{
+  realtimeRefreshTimer=null;
+  refreshFromRealtime();
+ },500);
+}
+
+async function refreshFromRealtime(){
+ if(!currentUser)return;
+
+ if(realtimeRefreshRunning){
+  realtimeRefreshQueued=true;
+  return;
+ }
+
+ realtimeRefreshRunning=true;
+
+ try{
+  await loadAccounts();
+
+  const {data,error}=await client
+   .from('trades')
+   .select('*')
+   .eq('user_id',currentUser.id)
+   .order('trade_date',{ascending:false})
+   .order('created_at',{ascending:false});
+
+  if(error)throw error;
+
+  trades=data||[];
+
+  renderTradeHistory();
+  prepareTradeForm();
+  renderDashboardPerformance();
+
+  if(isAdmin&&views.admin.style.display!=='none'){
+   await loadAdminReview();
+  }
+
+ }catch(err){
+  console.error('Realtime refresh failed:',err);
+  syncStatus('Sync refresh error','disconnected');
+
+ }finally{
+  realtimeRefreshRunning=false;
+
+  if(realtimeRefreshQueued){
+   realtimeRefreshQueued=false;
+   scheduleRealtimeRefresh();
+  }
+ }
+}
+
+/* =========================================================
+   AUTHENTICATION AND INITIALIZATION
+========================================================= */
+
+async function startApp(){
+ stopRealtime();
+
+ const {data,error}=await client.auth.getSession();
+
+ if(error)throw error;
+
+ if(!data.session){
+  currentUser=null;
+  isAdmin=false;
+  showLogin('Please sign in using your invited Google account.');
+  return;
+ }
+
+ currentUser=data.session.user;
+
+ const {data:admin,error:adminError}=await client.rpc('is_morse_admin');
+
+ if(adminError){
+  throw new Error('Could not verify administrator access: '+adminError.message);
+ }
+
+ isAdmin=admin===true;
+
+ showApp();
+ setActiveView('dashboard');
+
+ message('Loading your trading accounts...');
+
+ try{
+  await loadAccounts();
+
+ }catch(err){
+  message('Account loading failed: '+err.message,'error');
+
+  $('accountList').innerHTML=
+   '<div class="empty">Could not load accounts. Check your Supabase policies and connection.</div>';
+
+  return;
+ }
+
+ try{
+  const {data:ownTrades,error:tradeError}=await client
+   .from('trades')
+   .select('*')
+   .eq('user_id',currentUser.id)
+   .order('trade_date',{ascending:false})
+   .order('created_at',{ascending:false});
+
+  if(tradeError)throw tradeError;
+
+  trades=ownTrades||[];
+
+ }catch(err){
+  trades=[];
+  tradeMessage('Trade data could not be loaded: '+err.message,'error');
+ }
+
+ renderDashboardPerformance();
+ prepareTradeForm();
+
+ message(
+  accounts.some(a=>a.user_id===currentUser.id)?
+   'Your trading accounts are ready.':
+   'Welcome! Create your first trading account.',
+  'success'
+ );
+
+ startRealtime();
+}
+
+/* =========================================================
+   LOGIN / LOGOUT
+========================================================= */
+
+$('login').addEventListener('click',async()=>{
+ $('login').disabled=true;
+ $('loginStatus').textContent='Connecting to Google...';
+
+ const {error}=await client.auth.signInWithOAuth({
+  provider:'google',
+  options:{
+   redirectTo:window.location.origin+window.location.pathname
+  }
+ });
+
+ if(error){
+  $('loginStatus').textContent='Login error: '+error.message;
+  $('login').disabled=false;
+ }
+});
+
+$('logout').addEventListener('click',async()=>{
+ $('logout').disabled=true;
+
+ stopRealtime();
+
+ const {error}=await client.auth.signOut();
+
+ if(error){
+  message('Sign-out error: '+error.message,'error');
+  $('logout').disabled=false;
+  startRealtime();
+  return;
+ }
+
+ currentUser=null;
+ isAdmin=false;
+ accounts=[];
+ trades=[];
+ adminTrades=[];
+ adminAccounts=[];
+ adminUsers=[];
+ selectedAccountId=null;
+ editingAccountId=null;
+ editingTradeId=null;
+ currentScreenshotPath='';
+
+ showLogin('You have signed out successfully.');
+
+ $('logout').disabled=false;
+});
+
+/* =========================================================
+   AUTH STATE LISTENER
+========================================================= */
+
+let authStarting=false;
+
+client.auth.onAuthStateChange((event)=>{
+ if(event==='SIGNED_IN'||event==='SIGNED_OUT'){
+  if(!authStarting){
+   authStarting=true;
+
+   setTimeout(()=>{
+    startApp()
+     .catch(e=>showLogin('Connection or permission error: '+e.message))
+     .finally(()=>authStarting=false);
+   },0);
+  }
+ }
+});
+
+/* =========================================================
+   INITIAL APP LOAD
+========================================================= */
+
+$('tradeDate').value=new Date().toLocaleDateString('en-CA');
+
+startApp().catch(err=>{
+ showLogin('Connection or permission error: '+err.message);
+});
+
 </script>
 </body>
 </html>
