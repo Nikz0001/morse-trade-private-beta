@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#060A11">
+<meta name="theme-color" content="#070b16">
 <title>MORSE TRADE — Private Beta</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -124,6 +124,80 @@ footer{text-align:center;color:#637187;font-size:10px;letter-spacing:1.5px;paddi
 @media(max-width:900px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-grid,.trade-layout{grid-template-columns:1fr}.admin-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:800px){.layout{grid-template-columns:1fr}}
 @media(max-width:540px){.app{padding:13px}header{padding:14px;align-items:flex-start}.user-email{display:none}.brand h1{font-size:14px}.panel{padding:17px}.form-row,.trade-form-grid{grid-template-columns:1fr}.trade-form-grid .full{grid-column:auto}.account{align-items:flex-start}.account-actions{flex-shrink:0}.login-card{padding:28px 20px}.trade-summary{grid-template-columns:1fr 1fr}.admin-grid{grid-template-columns:1fr}.main-nav{display:grid;grid-template-columns:1fr 1fr}.nav-btn{padding:10px;font-size:12px}.dashboard-panel,.trade-form-panel,.trade-history-panel{padding:16px}.stat-card{padding:15px}.stat-value{font-size:19px}}
+</style>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+:root{--bg:#070b16;--gold:#c8aa70;--blue:#6ea8fe;--text:#eef2fa;--muted:#94a2bb;--border:rgba(170,195,240,.13);--green:#3dd598;--red:#f07a7a;color-scheme:dark}
+body{font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;background:radial-gradient(900px 600px at 85% -10%,rgba(60,105,200,.22),transparent 70%),radial-gradient(700px 500px at -10% 100%,rgba(40,130,150,.14),transparent 70%),var(--bg) fixed}
+.glass{background:rgba(24,35,62,.55);border-color:var(--border);border-top-color:rgba(200,220,255,.24);border-radius:20px;box-shadow:0 14px 40px rgba(0,0,0,.28)}
+.glass .glass{background:rgba(9,15,30,.45);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border-radius:14px}
+.eyebrow,.brand small{display:none}
+.login-card .eyebrow{display:block;letter-spacing:.5px;color:var(--muted)}
+.brand h1{letter-spacing:2px}
+h2{font-size:28px;letter-spacing:-.6px;margin:0 0 4px}
+.page-title{margin:4px 0}
+button{min-height:42px;font-weight:600;transition:background .2s,border-color .2s,transform .1s}
+button:hover:not(:disabled){transform:none;border-color:var(--blue)}
+button:active:not(:disabled){transform:scale(.97)}
+.primary{background:linear-gradient(180deg,#85b6ff,#5b92ee);color:#07101f}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+input,select,textarea{min-height:44px;background:rgba(4,9,20,.55);font-size:14px}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(110,168,254,.18)}
+label,.stat-label,.account-meta,.field-hint,.notice,.subtitle{font-size:12px}
+.notice{background:rgba(110,168,254,.07);border-color:rgba(110,168,254,.18)}
+.readonly-field{border-style:dashed;color:#b9d3ff}
+.dashboard-section,.trade-section,.admin-tools{grid-template-columns:minmax(0,1fr);align-content:start;animation:in .25s ease}
+#accountManagerView{animation:in .25s ease}
+@keyframes in{from{opacity:0}to{opacity:1}}
+.stat-card{transition:border-color .2s}
+.stat-card:hover{border-color:rgba(110,168,254,.45)}
+.stats-grid .stat-card:nth-child(-n+2) .stat-value{font-size:30px;letter-spacing:-.8px}
+.account.selected,.nav-btn.active{border-color:rgba(110,168,254,.6);background:rgba(110,168,254,.13);color:var(--text)}
+.account>div:first-child{overflow-wrap:anywhere}
+.mx-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.mx-bar label{margin:0}.mx-bar select{flex:1;min-width:180px;max-width:360px}
+.mx-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);font-size:13px}
+.mx-row:last-child{border:0}
+.mx-meter{height:8px;border-radius:8px;background:rgba(255,255,255,.08);overflow:hidden;margin:12px 0}
+.mx-meter i{display:block;height:100%;background:var(--blue);transition:width .5s}
+.mx-loading{color:transparent!important;border-radius:12px;min-height:96px;background:linear-gradient(90deg,#111b31 25%,#1c2a48 50%,#111b31 75%) 0/200% 100%;animation:sk 1.2s linear infinite}
+@keyframes sk{to{background-position:-200% 0}}
+#mxToasts{position:fixed;right:16px;top:calc(16px + env(safe-area-inset-top,0px));z-index:50;display:grid;gap:8px;max-width:min(340px,calc(100vw - 32px))}
+.mx-toast{padding:14px 16px;border-radius:14px;background:#17223d;border:1px solid var(--border);border-left:3px solid var(--green);font-size:13px;box-shadow:0 12px 30px #0008;animation:in .2s}
+.mx-toast.error{border-left-color:var(--red)}
+@media(min-width:1000px){
+.app{display:grid;grid-template-columns:200px minmax(0,1fr);column-gap:22px;align-content:start}
+.app>header,.app>footer{grid-column:1/-1}
+.app>.main-nav{grid-area:2/1;display:flex;flex-direction:column;align-self:start;position:sticky;top:20px}
+.app>.main-nav .nav-btn{text-align:left}
+.app>section{grid-area:2/2}}
+@media(max-width:700px){
+.app{padding:12px 12px calc(92px + env(safe-area-inset-bottom,0px))}
+.app>.main-nav{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;flex-wrap:nowrap;gap:4px;margin:0;padding:6px;border-radius:18px;background:rgba(14,22,42,.94);border:1px solid var(--border);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.app>.main-nav .nav-btn{flex:1;min-width:0;padding:6px 2px;font-size:11px;min-height:48px}
+input,select,textarea{font-size:16px}
+.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stats-grid .stat-card:nth-child(-n+2) .stat-value{font-size:21px}
+.trade-summary{grid-template-columns:1fr}
+.trade-table-wrap{border:0}
+.trade-table,.trade-table.admin-table{min-width:0;display:block}
+.trade-table thead{display:none}
+.trade-table tbody,.trade-table tr,.trade-table td{display:block}
+.trade-table tr{border:1px solid var(--border);border-radius:14px;padding:6px 12px;margin-bottom:10px}
+.trade-table td{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;white-space:normal;text-align:right}
+.trade-table td::before{content:attr(data-label);color:var(--muted)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.selected-card .eyebrow{display:block;letter-spacing:.5px;color:var(--muted)}
+button,a{-webkit-tap-highlight-color:transparent}
+.account{transition:border-color .2s,background .2s}.account:hover{border-color:rgba(110,168,254,.45)}
+.trade-table tbody tr:hover{background:rgba(110,168,254,.07)}
+#mxEquity svg{width:100%;height:180px;display:block}
+dialog.mx-dialog{width:min(380px,calc(100vw - 32px));padding:22px;border-radius:20px;border:1px solid var(--border);background:#131e38;color:var(--text);box-shadow:0 24px 70px #000a}
+dialog.mx-dialog[open]{animation:in .18s}
+dialog.mx-dialog::backdrop{background:rgba(3,7,16,.7);backdrop-filter:blur(6px)}
+.mx-dialog p{line-height:1.6;margin:0 0 20px;overflow-wrap:anywhere}
+.mx-dialog div{display:flex;gap:10px}.mx-dialog button{flex:1}
+@media(max-width:700px){body:has(input:not([type=file]):focus,textarea:focus) .app>.main-nav{display:none}}
 </style>
 </head>
 
@@ -646,7 +720,7 @@ $('accountList').addEventListener('click',async e=>{
  }else if(action==='delete'){
   if(a.user_id!==currentUser.id)return;
 
-  if(!confirm(`Delete "${a.account_name}"? Accounts linked to existing trades cannot be deleted.`))return;
+  if(!await (window.mxConfirm||confirm)(`Delete "${a.account_name}"? Accounts linked to existing trades cannot be deleted.`))return;
 
   b.disabled=true;
 
@@ -1132,7 +1206,7 @@ $('tradeForm').addEventListener('submit',async e=>{
   'Breakeven';
 
  if(outcome!==actualOutcome){
-  if(!confirm(`The calculated P/L indicates "${actualOutcome}", but the selected outcome is "${outcome}". Save using the calculated outcome "${actualOutcome}"?`)){
+  if(!await (window.mxConfirm||confirm)(`The calculated P/L indicates "${actualOutcome}", but the selected outcome is "${outcome}". Save using the calculated outcome "${actualOutcome}"?`)){
    return;
   }
 
@@ -1277,7 +1351,7 @@ $('tradeHistory').addEventListener('click',async e=>{
   return;
  }
 
- if(action==='delete'&&confirm('Delete this trade journal entry? This cannot be undone.')){
+ if(action==='delete'&&await (window.mxConfirm||confirm)('Delete this trade journal entry? This cannot be undone.')){
   b.disabled=true;
 
   try{
@@ -2156,6 +2230,104 @@ startApp().catch(err=>{
  showLogin('Connection or permission error: '+err.message);
 });
 
+</script>
+<script>
+/* Display-only layer: reads app data, never writes to Supabase. */
+(()=>{
+'use strict';
+const q=id=>document.getElementById(id);
+const add=(tag,cls,html)=>{const e=document.createElement(tag);e.className=cls;e.innerHTML=html;return e;};
+const view=q('dashboardView');
+
+const bar=add('div','glass dashboard-panel mx-bar','<label for="mxAccount">Trading account</label><select id="mxAccount"></select>');
+view.querySelector('.page-title').after(bar);
+const extra=add('div','dashboard-grid','<div class="glass dashboard-panel"><h3>Recent trades</h3><div id="mxRecent"></div></div><div class="glass dashboard-panel"><h3>Consistency</h3><div id="mxStats"></div></div>');
+view.querySelector('.dashboard-grid').before(extra);
+
+function panels(){
+ const list=trades.filter(t=>t.user_id===currentUser?.id&&t.account_id===selectedAccountId);
+ const day=d=>d.toLocaleDateString('en-CA');
+ const now=new Date(),mon=new Date();
+ mon.setDate(now.getDate()-(now.getDay()+6)%7);
+ const sum=from=>list.filter(t=>t.trade_date>=from&&t.trade_date<=day(now)).reduce((s,t)=>s+Number(t.actual_pl||0),0);
+ const tone=v=>v>0?'positive':v<0?'negative':'';
+ const row=(a,b,c='')=>`<div class="mx-row"><span>${a}</span><strong class="${c}">${b}</strong></div>`;
+ q('mxRecent').innerHTML=list.slice(0,5).map(t=>row(escapeHTML(t.trade_date+' '+t.direction),money(t.actual_pl),tone(Number(t.actual_pl)))).join('')||'<div class="empty">Record a trade to see it here.</div>';
+ const kept=list.filter(t=>t.followed_rules==='Yes').length;
+ const pct=list.length?Math.round(kept/list.length*100):0;
+ q('mxStats').innerHTML=row('Today',money(sum(day(now))),tone(sum(day(now))))+row('This week',money(sum(day(mon))),tone(sum(day(mon))))+row('Rules followed',list.length?pct+'%':'—')+`<div class="mx-meter"><i style="width:${pct}%"></i></div>`;
+}
+
+/* Styled confirmation dialog */
+window.mxConfirm=text=>new Promise(done=>{
+ const d=add('dialog','mx-dialog','<p></p><div><button value="no">Cancel</button><button value="yes" class="primary">Confirm</button></div>');
+ d.querySelector('p').textContent=text;
+ d.querySelectorAll('button').forEach(b=>b.onclick=()=>d.close(b.value));
+ d.onclose=()=>{d.remove();done(d.returnValue==='yes');};
+ document.body.append(d);d.showModal();
+});
+
+/* Equity curve: starting balance plus daily journal P/L */
+const eq=add('div','glass dashboard-panel','<h3>Equity curve</h3><div id="mxEquity"></div>');
+extra.before(eq);
+function equity(){
+ const a=accounts.find(x=>x.id===selectedAccountId&&x.user_id===currentUser?.id);
+ const daily={};
+ trades.filter(t=>a&&t.account_id===a.id&&t.user_id===currentUser.id).forEach(t=>daily[t.trade_date]=(daily[t.trade_date]||0)+Number(t.actual_pl||0));
+ let run=Number(a?.starting_balance||0);
+ const v=[run,...Object.keys(daily).sort().map(k=>run+=daily[k])];
+ if(v.length<2){q('mxEquity').innerHTML='<div class="empty">Record a trade to start your equity curve.</div>';return;}
+ const lo=Math.min(...v),range=Math.max(...v)-lo||1;
+ const pts=v.map((n,i)=>`${i/(v.length-1)*600},${170-(n-lo)/range*160}`).join(' ');
+ q('mxEquity').innerHTML=`<svg viewBox="0 0 600 180" preserveAspectRatio="none" role="img" aria-label="Equity from ${money(v[0])} to ${money(run)}"><polygon points="0,180 ${pts} 600,180" fill="rgba(110,168,254,.14)"/><polyline points="${pts}" fill="none" stroke="#6ea8fe" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg><div class="mx-row"><span>Start ${money(v[0])}</span><strong>Now ${money(run)}</strong></div>`;
+}
+
+/* Count money totals up to their new value */
+const shown={},frames={};
+function count(id){
+ const el=q(id),to=Number(el.textContent.replace(/[^0-9.-]/g,'')),from=shown[id]||0;
+ shown[id]=to;cancelAnimationFrame(frames[id]);
+ if(from===to||document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const start=performance.now();
+ const step=now=>{const k=Math.max(0,Math.min(1,(now-start)/500));el.textContent=money(from+(to-from)*k);if(k<1)frames[id]=requestAnimationFrame(step);};
+ frames[id]=requestAnimationFrame(step);
+}
+const original=renderDashboardPerformance;
+renderDashboardPerformance=function(){original();panels();equity();['dashBalance','dashNetPL','overallNetPL'].forEach(count);};
+
+/* Account dropdown reuses the existing Switch buttons */
+function options(){
+ const s=q('mxAccount');
+ s.innerHTML=accounts.filter(a=>a.user_id===currentUser?.id&&a.is_active).map(a=>`<option value="${a.id}">${escapeHTML(a.account_name)}</option>`).join('')||'<option value="">Add an account in Account Manager</option>';
+ s.value=selectedAccountId||'';
+}
+q('mxAccount').addEventListener('change',e=>{
+ q('accountList').querySelector(`button[data-action="select"][data-id="${CSS.escape(e.target.value)}"]`)?.click();
+});
+
+function decorate(){
+ document.querySelectorAll('.empty').forEach(e=>e.classList.toggle('mx-loading',/^Loading/.test(e.textContent)));
+ document.querySelectorAll('.trade-table').forEach(t=>{
+  const heads=[...t.querySelectorAll('th')].map(h=>h.textContent);
+  t.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.label=heads[i]));
+ });
+}
+const watch=(id,fn)=>new MutationObserver(fn).observe(q(id),{childList:true,subtree:true});
+watch('accountList',()=>{options();decorate();});
+watch('tradeHistory',decorate);
+watch('adminTradeTable',decorate);
+
+const toasts=add('div','','');toasts.id='mxToasts';toasts.setAttribute('role','status');document.body.append(toasts);
+['message','tradeMessage','adminReviewMessage'].forEach(id=>watch(id,()=>{
+ const el=q(id),type=el.classList.contains('error')?'error':el.classList.contains('success')?'success':'';
+ if(!type||!el.textContent)return;
+ const t=add('div','mx-toast '+type,'');t.textContent=el.textContent;toasts.append(t);
+ setTimeout(()=>t.remove(),type==='error'?7000:3500);
+}));
+decorate();
+document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>scrollTo(0,0)));
+if(currentUser){options();renderDashboardPerformance();}
+})();
 </script>
 </body>
 </html>
